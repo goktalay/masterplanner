@@ -7,7 +7,7 @@ const csTo = path.join(__dirname, '..', 'src', 'vendor', 'cesium');
 if (fs.existsSync(csFrom)) {
   fs.rmSync(csTo, { recursive: true, force: true });
   fs.mkdirSync(csTo, { recursive: true });
-  fs.copyFileSync(path.join(csFrom, 'Cesium.js'), path.join(csTo, 'Cesium.js'));
+  fs.writeFileSync(path.join(csTo, 'Cesium.js'), fs.readFileSync(path.join(csFrom, 'Cesium.js'), 'utf8').replace('(0,eval)("this")', 'globalThis')); // Knockout'un eval'i CSP'ye takılıp kitaplığı hiç yükletmiyordu
   for (const d of ['Assets', 'Workers', 'ThirdParty']) fs.cpSync(path.join(csFrom, d), path.join(csTo, d), { recursive: true });
   console.log('vendor: cesium → src/vendor/cesium');
 }

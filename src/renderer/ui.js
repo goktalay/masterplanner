@@ -223,7 +223,7 @@ async function prompt(title, { label = '', value = '', placeholder = '', okText 
 
 async function confirmBox(title, message, { okText = t('common.delete'), danger = true } = {}) {
   return openModal({
-    title, iconName: danger ? 'trash' : 'check',
+    title, iconName: !danger ? 'check' : okText === t('common.delete') ? 'trash' : 'alert',
     body: `<div style="color:var(--text-2);line-height:1.5">${message}</div>`,
     buttons: [
       { label: t('common.giveUp'), value: false },

@@ -1724,10 +1724,12 @@ const HANDLERS = {
     t.rssi = f.rssi === 255 ? null : f.rssi;
   },
   SERVO_OUTPUT_RAW(f) {
-    if (f.port !== 0) return;
-    const servo = [];
-    for (let i = 1; i <= 16; i++) servo.push(f[`servo${i}_raw`] || 0);
-    this.telemetry.servo = servo;
+    if (f.port > 1) return;
+    const all = this.telemetry.servo.slice();
+    const base = f.port === 1 ? 16 : 0; // port 1: çıkış 17–32
+    while (all.length < base) all.push(0);
+    for (let i = 1; i <= 16; i++) all[base + i - 1] = f[`servo${i}_raw`] || 0;
+    this.telemetry.servo = all;
   },
   HOME_POSITION(f) {
     const t = this.telemetry;

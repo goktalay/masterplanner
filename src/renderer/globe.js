@@ -109,6 +109,8 @@ class GlobeMap {
     this.source = def.id;
     const w = this.w;
     w.imageryLayers.removeAll();
+    // Karo yokken (sahada internetsiz) yer boş kalmasın: altta ince bir ızgara
+    w.imageryLayers.addImageryProvider(new C.GridImageryProvider({ cells: 4, color: C.Color.fromCssColorString('#5b7a99').withAlpha(0.35), glowColor: C.Color.TRANSPARENT, glowWidth: 0, backgroundColor: C.Color.fromCssColorString('#16202c') }));
     const prov = new C.UrlTemplateImageryProvider({ url: `mpl://tiles/${def.id}/{z}/{x}/{y}`, maximumLevel: def.maxzoom || 19, credit: def.credit || '' });
     prov.errorEvent.addEventListener(() => this._fire('error', { error: new Error('tile') }));
     w.imageryLayers.addImageryProvider(prov);
@@ -163,7 +165,8 @@ class GlobeMap {
   _ground(lon, lat) {
     if (!this.clamp) return this.base;
     const hgt = this.w.scene.globe.getHeight(this.C.Cartographic.fromDegrees(lon, lat));
-    return Number.isFinite(hgt) ? hgt * (this.w.scene.verticalExaggeration || 1) : 0;
+    // Arazi sunucusuna ulaşılamayınca yer çekirdeğine yakın değerler dönebiliyor: makul aralığın dışını yok say
+    return hgt > -500 && hgt < 9000 ? hgt * (this.w.scene.verticalExaggeration || 1) : 0;
   }
   _pos(lon, lat, alt = 0) { return this.C.Cartesian3.fromDegrees(lon, lat, this._ground(lon, lat) + alt + (this.clamp ? 0.3 : 0)); }
 

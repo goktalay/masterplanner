@@ -267,6 +267,9 @@ async function listSerialPorts() {
         manufacturer: p.manufacturer || '',
         vendorId: p.vendorId || '',
         productId: p.productId || '',
+        serialNumber: p.serialNumber || '',
+        pnpId: p.pnpId || '',
+        friendlyName: p.friendlyName || '',
         friendly: label && !label.includes(p.path) ? `${p.path} — ${label}` : (label || p.path),
       };
     });

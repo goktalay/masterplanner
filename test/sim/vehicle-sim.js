@@ -110,9 +110,9 @@ function createSim(opts = {}) {
   const later = (fn, ms) => { const h = setTimeout(() => { timers.delete(h); if (running) fn(); }, ms); timers.add(h); return h; };
   const every = (fn, ms) => { const h = setInterval(() => { if (running) fn(); }, ms); timers.add(h); return h; };
 
-  function send(name, fields) {
+  function send(name, fields, from = compid) {
     if (!running || state.silent) return;
-    const buf = encode(name, fields, { sysid, compid, seq: state.seq, version: 2 });
+    const buf = encode(name, fields, { sysid, compid: from, seq: state.seq, version: 2 });
     state.seq = (state.seq + 1) & 0xff;
     for (const s of tcpClients) { try { s.write(buf); } catch { /* yok */ } }
     if (udpOut) { try { udpOut.send(buf, opts.udp.port, opts.udp.host || '127.0.0.1', () => {}); } catch { /* yok */ } }
@@ -320,7 +320,7 @@ function createSim(opts = {}) {
   };
 
   function sendHeartbeat() {
-    send('HEARTBEAT', { type: 2, autopilot: 3, base_mode: 1 | 16 | 64 | (state.armed ? 128 : 0) | (state.mode === 0 ? 0 : 8), custom_mode: state.mode, system_status: state.armed ? 4 : 3, mavlink_version: 3 });
+    send('HEARTBEAT', { type: opts.mavType || 2, autopilot: 3, base_mode: 1 | 16 | 64 | (state.armed ? 128 : 0) | (state.mode === 0 ? 0 : 8), custom_mode: state.mode, system_status: state.armed ? 4 : 3, mavlink_version: 3 });
   }
 
   const TELEMETRY = {

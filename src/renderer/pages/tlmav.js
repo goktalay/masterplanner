@@ -1,0 +1,103 @@
+// MAVLink denetçisi, komut gönderici, imzalama (MAVLinkInspector, temp.cs, AuthKeys)
+(() => {
+  let defs = null; const load = async (ctx) => (defs ||= await ctx.svc('tldefs').definitions());
+  const TYPE = { u8: 'uint8', i8: 'int8', u16: 'uint16', i16: 'int16', u32: 'uint32', i32: 'int32', u64: 'uint64', i64: 'int64', f32: 'float', f64: 'double', c: 'char' };
+  const BITS = /FLAG|_MASK|BITMASK|CAPABILITY|SENSOR$/;
+  const short = (en, n) => { const parts = en.split('_'); const x = n.split('_'); let i = 0; while (i < parts.length && x[i] === parts[i]) i++; return x.slice(i).join('_') || n; };
+  // Enum karşılığı; bit alanlarında kurulu bitlerin adları
+  function meaning(en, v) {
+    const E = en && defs.enums[en]; if (!E || !Number.isFinite(Number(v))) return ''; const n = Number(v);
+    if (E[n] && !BITS.test(en)) return short(en, E[n]);
+    if (BITS.test(en)) return Object.keys(E).map(Number).filter((b) => b > 0 && Math.log2(b) % 1 === 0 && Math.floor(n / b) % 2 === 1).map((b) => short(en, E[b])).join(' · ');
+    return '';
+  }
+  const enumList = (en) => { const id = `tl-dl-${en}`; if (en && defs.enums[en] && !document.getElementById(id)) document.body.appendChild(h(`<datalist id="${id}">${Object.entries(defs.enums[en]).map(([v, n]) => `<option value="${esc(v)}">${esc(short(en, n))}</option>`).join('')}</datalist>`)); return en && defs.enums[en] ? id : ''; };
+  const fmt = (v, type) => { if (v === null || v === undefined) return '—'; if (Array.isArray(v)) { let e = v.length; if (e > 40) e = 40; return v.slice(0, e).map((x) => fmt(x, type)).join(' ') + (v.length > e ? ' …' : ''); } if (typeof v === 'number' && (type === 'f32' || type === 'f64')) return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(7))); return String(v); };
+
+  Planner.page({ id: 'tl-inspector', section: 'tools', order: 10, icon: 'search', title: 'tl.insp.title', group: 'tl.g.mav', async mount(el, ctx) {
+    await load(ctx); const S = ctx.svc('tldefs'); let sel = null; let paused = false; let q = ''; let tx = false; const rows = new Map(); const groups = new Map(); const items = new Map(); const graph = new Map(); let chart = null; let shownKey = '';
+    const root = h(`<div class="tl-insp"><aside><div class="tl-bar"><label class="tl-search">${icon('search')}<input class="input" placeholder="${esc(t('tl.find'))}"></label></div><div class="tl-tree"></div><footer></footer></aside><main><header class="tl-bar"><h2></h2><span class="tl-sub"></span><span class="spacer"></span></header><div class="tl-body"><div class="tl-pick empty-note">${esc(t('tl.insp.pick'))}</div></div><div class="tl-graph hidden"></div></main></div>`); el.appendChild(root);
+    const tree = root.querySelector('.tl-tree'); const foot = root.querySelector('footer'); const head = root.querySelector(':scope > main > header'); const body = root.querySelector('.tl-body'); const gbox = root.querySelector('.tl-graph'); const title = head.querySelector('h2'); const sub = head.querySelector('.tl-sub');
+    const pause = Kit.btn(t('tl.pause'), { icon: 'pause', cls: 'ghost sm' }, () => { paused = !paused; pause.innerHTML = `${icon(paused ? 'play' : 'pause')}<span>${esc(t(paused ? 'tl.resume' : 'tl.pause'))}</span>`; if (chart) chart.pause(paused); });
+    const out = TL.sw(t('tl.insp.gcs'), false, (v) => { tx = v; S.inspectStart({ tx }); if (!v) S.inspectClear(); });
+    head.append(out, pause, Kit.btn(t('tl.clear'), { icon: 'trash', cls: 'ghost sm' }, () => { S.inspectClear(); rows.clear(); groups.clear(); items.clear(); tree.innerHTML = ''; }), Kit.btn(t('tl.sendMsg'), { icon: 'upload', cls: 'sm', online: true }, () => openSend(ctx, sel && items.get(sel))));
+    root.querySelector('.tl-search input').oninput = (e) => { q = e.target.value.trim().toUpperCase(); for (const [k, r] of rows) r.classList.toggle('hidden', !match(items.get(k))); };
+    const match = (i) => !q || i.name.includes(q) || String(i.msgid) === q;
+    const group = (i) => { const k = `${i.tx ? 't' : 'r'}${i.sysid}/${i.compid}`; let g = groups.get(k); if (!g) { const c = defs.enums.MAV_COMPONENT && defs.enums.MAV_COMPONENT[i.compid]; g = h(`<details open><summary><b>${esc(t('tl.insp.sys', { n: i.sysid }))}</b><span>${esc(c ? c.replace('MAV_COMP_ID_', '') : `#${i.compid}`)}${i.tx ? ` · ${esc(t('tl.insp.sent'))}` : ''}</span></summary><div></div></details>`); g.dataset.k = k; const after = [...tree.children].find((x) => x.dataset.k > k); tree.insertBefore(g, after || null); groups.set(k, g); } return g.lastElementChild; };
+    function choose(k) { sel = k; for (const [x, r] of rows) r.classList.toggle('on', x === k); shownKey = ''; render(); }
+    function render() {
+      const i = items.get(sel); if (!i) return; title.textContent = i.name || `#${i.msgid}`; sub.textContent = `#${i.msgid} · ${i.hz.toFixed(1)} Hz · ${TL.bytes(i.bps)}/s · ${t('tl.insp.total', { n: i.n })}`;
+      const d = defs.messages.find((m) => m.id === i.msgid); if (!d || !i.fields) { body.innerHTML = `<div class="empty-note">${esc(t('tl.insp.unknown'))}</div>`; return; }
+      if (shownKey !== sel) {
+        shownKey = sel; body.innerHTML = ''; const tb = h(`<div class="k-table tl-ft"><table><thead><tr><th>${esc(t('tl.field'))}</th><th>${esc(t('tl.value'))}</th><th>${esc(t('tl.meaning'))}</th><th>${esc(t('tl.type'))}</th><th></th></tr></thead><tbody></tbody></table></div>`);
+        for (const [n, ty, len, unit, en] of d.fields) { const tr = h(`<table><tbody><tr data-f="${esc(n)}"><td><code>${esc(n)}</code></td><td class="v"></td><td class="m"></td><td class="ty">${esc(TYPE[ty] || ty)}${len ? `[${len}]` : ''}</td><td></td></tr></tbody></table>`).querySelector('tr'); tr.unit = unit; tr.en = en; tr.ty = ty; if (ty !== 'c') { const b = h(`<button type="button" class="icon-btn" title="${esc(t('tl.insp.graph'))}">${icon('chart')}</button>`); b.onclick = (e) => { if (!len) toggle(sel, n, null, i, unit); else contextMenu(e.clientX, e.clientY, Array.from({ length: Math.min(len, 32) }, (_, x) => ({ label: `${n}[${x}]`, icon: 'chart', action: () => toggle(sel, n, x, i, unit) }))); }; tr.lastElementChild.appendChild(b); } tb.querySelector('tbody').appendChild(tr); }
+        body.appendChild(tb);
+      }
+      body.querySelectorAll('tr[data-f]').forEach((tr) => { const v = i.fields[tr.dataset.f]; const s = fmt(v, tr.ty); const c = tr.children[1]; const x = `${s}${tr.unit && s !== '—' ? ` ${tr.unit}` : ''}`; if (c.textContent !== x) { c.textContent = x; c.title = x; } let m = Array.isArray(v) ? '' : meaning(tr.en, v); if (!m && /time_unix_usec|time_utc/.test(tr.dataset.f) && Number(v) > 1e12) m = new Date(Number(v) / 1000).toLocaleString(LANG); if (tr.children[2].textContent !== m) tr.children[2].textContent = m; const on = [...graph.keys()].some((g) => g.startsWith(`${sel}|${tr.dataset.f}|`)); tr.classList.toggle('on', on); });
+    }
+    function toggle(k, f, idx, i, unit) {
+      const id = `${k}|${f}|${idx === null ? '' : idx}`; if (graph.has(id)) graph.delete(id); else { if (graph.size >= 12) return; graph.set(id, { name: `${i.name}.${f}${idx === null ? '' : `[${idx}]`}${i.sysid === (ctx.vehicle || {}).sysid ? '' : ` #${i.sysid}`}`, unit }); }
+      gbox.classList.toggle('hidden', !graph.size);
+      if (!chart) { gbox.append(TL.row(h(`<b>${esc(t('tl.insp.live'))}</b>`), h('<span class="spacer"></span>'), Kit.btn(t('tl.insp.closeGraph'), { icon: 'x', cls: 'ghost sm' }, () => { for (const x of [...graph.keys()]) chart.removeSeries(x); graph.clear(); S.graph([]); gbox.classList.add('hidden'); render(); })), h('<div class="tl-chart"></div>')); chart = new Kit.Chart(gbox.querySelector('.tl-chart'), { window: 30, height: 210 }); }
+      if (graph.has(id)) chart.addSeries({ key: id, ...graph.get(id) }); else chart.removeSeries(id); S.graph([...graph.keys()]); render();
+    }
+    ctx.onSvc('tldefs', 'inspect', ({ list, points }) => {
+      if (chart) for (const [k, tm, v] of points) if (graph.has(k)) chart.push(k, tm, v); if (paused) return; let hz = 0; let bps = 0;
+      for (const [k, sent, sysid, compid, msgid, name, h2, b, n, tm, f] of list) {
+        const i = items.get(k) || {}; Object.assign(i, { k, tx: !!sent, sysid, compid, msgid, name, hz: h2, bps: b, n, t: tm }); if (f) i.fields = f; items.set(k, i); hz += h2; bps += b;
+        let r = rows.get(k); if (!r) { r = h(`<button type="button"><span>${esc(name || `#${msgid}`)}</span><small></small></button>`); r.dataset.n = name || `~${msgid}`; r.onclick = () => choose(k); const g = group(i); g.insertBefore(r, [...g.children].find((x) => x.dataset.n > r.dataset.n) || null); rows.set(k, r); r.classList.toggle('hidden', !match(i)); if (ctx.arg === name && !sel) choose(k); }
+        const s = `${h2 >= 10 ? h2.toFixed(0) : h2.toFixed(1)} Hz`; if (r.lastElementChild.textContent !== s) r.lastElementChild.textContent = s; r.classList.toggle('idle', Date.now() - tm > 5000);
+      }
+      foot.textContent = `${t('tl.insp.count', { n: list.length })} · ${hz.toFixed(0)} Hz · ${TL.bytes(bps)}/s`; if (sel) render();
+    });
+    await S.inspectStart({ tx }); Kit.needOnline(ctx, el, { banner: false }); const empty = () => { foot.dataset.off = ctx.online ? '' : t('pl.err.not_connected'); if (!ctx.online && !items.size) foot.textContent = foot.dataset.off; }; empty(); ctx.on('online', empty);
+    return () => { S.inspectStop(); if (chart) chart.destroy(); };
+  } });
+
+  // Ham ileti gönderme penceresi: art arda gönderilebilsin diye gönder düğmesi gövdededir
+  async function openSend(ctx, item) {
+    await load(ctx); const list = defs.messages; const body = h('<div class="tl-send"></div>'); let cur = null;
+    if (!document.getElementById('tl-dl-msgs')) document.body.appendChild(h(`<datalist id="tl-dl-msgs">${list.map((m) => `<option value="${esc(m.name)}">${m.id}</option>`).join('')}</datalist>`));
+    const pick = TL.input(item && item.name ? item.name : 'HEARTBEAT', { cls: 'mono' }); pick.setAttribute('list', 'tl-dl-msgs'); const box = h('<div class="tl-fields"></div>'); const state = h('<span class="tl-sub"></span>'); let n = 0;
+    const show = (v) => { const m = list.find((x) => x.name === pick.value.trim().toUpperCase()); pick.classList.toggle('invalid', !m); if (!m || (m === cur && !v)) return; cur = m; box.innerHTML = ''; for (const [f, ty, len, unit, en] of m.fields) { const auto = /^target_(system|component)$/.test(f); const val = v && v[f] !== undefined && !auto ? (Array.isArray(v[f]) ? v[f].join(' ') : v[f]) : ''; const i = TL.input(val, { ph: auto ? t('tl.auto') : ty === 'c' ? '' : len ? `${len} ×` : '0', cls: 'mono' }); i.dataset.f = f; const dl = enumList(en); if (dl) i.setAttribute('list', dl); const l = h(`<label class="tl-fl"><code>${esc(f)}</code><small>${esc(TYPE[ty] || ty)}${len ? `[${len}]` : ''}${unit ? ` · ${esc(unit)}` : ''}</small></label>`); l.appendChild(i); box.appendChild(l); } };
+    pick.oninput = () => show(); const go = Kit.btn(t('tl.send'), { icon: 'upload', cls: 'primary', online: true }, async () => { if (!cur) return; const o = {}; box.querySelectorAll('[data-f]').forEach((i) => { if (i.value.trim() !== '') o[i.dataset.f] = i.value.trim(); }); const r = await ctx.svc('tldefs').send(cur.name, o); if (TL.quiet(ctx, r)) state.textContent = t('tl.sentN', { n: ++n }); });
+    body.append(TL.field(t('tl.message'), pick), box, TL.row(go, state)); show((item && item.fields) || {}); openModal({ title: t('tl.sendMsg'), iconName: 'upload', width: 680, body, buttons: [{ label: t('tl.close'), value: null }] }); go.disabled = !ctx.online || ctx.replay;
+  }
+
+  // ---- Komut gönderici ----
+  Planner.page({ id: 'tl-command', section: 'tools', order: 12, icon: 'terminal', title: 'tl.cmd.title', group: 'tl.g.mav', async mount(el, ctx) {
+    await load(ctx); const S = ctx.svc('tldefs'); let cur = null; const saved = TL.load('tl-cmd', { id: 400, int: false, frame: 3, vals: {} }) || { vals: {} }; let hist = [];
+    const wrap = h(`<div class="tl-two"><section class="k-card tl-list"><label class="tl-search">${icon('search')}<input class="input" placeholder="${esc(t('tl.find'))}"></label><div class="tl-items"></div></section><div class="tl-col"></div></div>`); el.appendChild(wrap);
+    const items = wrap.querySelector('.tl-items'); const col = wrap.querySelector('.tl-col'); const card = Kit.card({ title: ' ', icon: 'terminal' }); const name = card.querySelector('h2'); const params = h('<div class="tl-fields"></div>');
+    const long = TL.seg([['0', 'COMMAND_LONG'], ['1', 'COMMAND_INT']], saved.int ? '1' : '0', () => { fr.classList.toggle('hidden', long.value !== '1'); keep(); }); const frame = TL.select(Object.entries(defs.enums.MAV_FRAME).map(([v, n]) => [v, n.replace('MAV_FRAME_', '')]), saved.frame ?? 3); const fr = TL.field(t('tl.frame'), frame); fr.classList.toggle('hidden', !saved.int);
+    const sys = TL.input('', { type: 'number', min: 0, max: 255, step: 1, ph: t('tl.auto') }); const comp = TL.input('', { type: 'number', min: 0, max: 255, step: 1, ph: t('tl.auto') }); const result = h('<div class="tl-log none"></div>'); result.dataset.empty = t('tl.cmd.none');
+    const vals = () => [...params.querySelectorAll('input')].map((i) => i.value.trim()); const keep = () => { if (!cur) return; saved.id = cur.id; saved.int = long.value === '1'; saved.frame = Number(frame.value); saved.vals = { ...saved.vals, [cur.id]: vals() }; TL.store('tl-cmd', saved); };
+    const send = Kit.btn(t('tl.send'), { icon: 'upload', cls: 'primary', online: true }, async () => { keep(); const v = vals(); const r = await S.command({ id: cur.id, params: v, int: long.value === '1', frame: Number(frame.value), sysid: sys.value, compid: comp.value }); if (r.error === 'not_connected' || r.error === 'invalid') { TL.quiet(ctx, r); return; } hist.unshift([new Date().toLocaleTimeString(LANG), cur.name.replace('MAV_CMD_', ''), v.map((x) => x || '0').join(' '), r.ok, r.resultName ? r.resultName.replace('MAV_RESULT_', '') : r.ok ? 'ACCEPTED' : ctx.err(r)]); hist = hist.slice(0, 50); result.classList.remove('none'); result.innerHTML = hist.map((x) => `<div><time>${esc(x[0])}</time><b>${esc(x[1])}</b><code>${esc(x[2])}</code><em class="${x[3] ? 'ok' : 'err'}">${esc(x[4])}</em></div>`).join(''); });
+    function choose(c) { cur = c; items.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.id) === c.id)); name.textContent = `${c.name} · ${c.id}`; params.innerHTML = ''; const v = saved.vals[c.id] || [];
+      c.params.forEach((label, i) => { const [unit, en, min, max] = c.meta[i] || []; const inp = TL.input(v[i] ?? '', { ph: '0', cls: 'mono' }); const dl = enumList(en); if (dl) inp.setAttribute('list', dl); inp.title = [min && `min ${min}`, max && `max ${max}`].filter(Boolean).join(' '); const l = h(`<label class="tl-fl ${label ? '' : 'dim'}"><code>P${i + 1}</code><small>${esc(label || '—')}${unit ? ` · ${esc(unit)}` : ''}</small></label>`); l.appendChild(inp); const m = h('<em></em>'); const say = () => { m.textContent = en ? meaning(en, inp.value) : ''; }; inp.oninput = say; say(); l.appendChild(m); params.appendChild(l); }); }
+    const fill = (q) => { const l = defs.commands.filter((c) => !q || c.name.includes(q) || String(c.id) === q); items.innerHTML = l.map((c) => `<button type="button" data-id="${c.id}" class="${cur && cur.id === c.id ? 'on' : ''}"><span>${esc(c.name.replace('MAV_CMD_', ''))}</span><small>${c.id}</small></button>`).join('') || `<div class="empty-note">${esc(t('tl.none'))}</div>`; };
+    items.onclick = (e) => { const b = e.target.closest('button'); if (b) { keep(); choose(defs.commands.find((c) => c.id === Number(b.dataset.id))); } }; wrap.querySelector('.tl-search input').oninput = (e) => fill(e.target.value.trim().toUpperCase().replace(/ /g, '_'));
+    card.body.append(params, TL.grid(TL.field(t('tl.msgType'), long, 'wide'), fr, TL.field(t('tl.sysid'), sys), TL.field(t('tl.compid'), comp)), TL.row(send)); const log = Kit.card({ title: t('tl.cmd.log'), icon: 'history' }); log.body.appendChild(result); col.append(card, log); fill(''); choose(defs.commands.find((c) => c.id === (typeof ctx.arg === 'number' ? ctx.arg : saved.id)) || defs.commands[0]); const on = items.querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' }); Kit.needOnline(ctx, el);
+    return keep;
+  } });
+
+  // ---- İmzalama ----
+  Planner.page({ id: 'tl-sign', section: 'tools', order: 14, icon: 'lock', title: 'tl.sign.title', group: 'tl.g.mav', async mount(el, ctx) {
+    const S = ctx.svc('tlsign'); const state = Kit.card({ title: t('tl.status'), icon: 'lock' }); const stats = h('<div class="k-stats"></div>'); const acts = TL.row(); state.body.append(stats, acts); const keys = Kit.card({ title: t('tl.sign.keys'), icon: 'key' }); const box = h('<div class="tl-rows"></div>'); keys.body.appendChild(box); let view = { keys: [] };
+    const paintStats = (s) => { const k = view.keys.find((x) => x.id === view.active); stats.innerHTML = ''; stats.append(Kit.stat(t('tl.sign.active'), k ? k.name : t('tl.off'), '', k ? 'ok' : ''), Kit.stat(t('tl.sign.signed'), s.signed), Kit.stat(t('tl.sign.unsigned'), s.unsigned, '', view.active && s.unsigned && !s.signed ? 'warn' : ''), Kit.stat(t('tl.sign.bad'), s.bad, '', s.bad ? 'bad' : '')); };
+    const refresh = () => Kit.needOnline(ctx, box, { banner: false });
+    function paint(v) {
+      view = v; paintStats(v.stats); acts.innerHTML = ''; if (v.active) acts.append(Kit.btn(t('tl.sign.disable'), { icon: 'x', cls: 'danger', online: true }, async () => { if (await confirmBox(t('tl.sign.disable'), esc(t('tl.sign.disableMsg')), { okText: t('tl.sign.disable'), danger: true })) Kit.done(await S.disable()); }), Kit.btn(t('tl.sign.localOff'), { cls: 'ghost' }, async () => Kit.done(await S.disable({ onlyLocal: true }))));
+      box.innerHTML = ''; if (!v.keys.length) box.appendChild(h(`<div class="empty-note">${esc(t('tl.sign.noKeys'))}</div>`));
+      for (const k of v.keys) { const on = k.id === v.active; const r = h(`<div class="tl-r ${on ? 'on' : ''}"><i class="tl-dot ${on ? 'ok' : ''}"></i><b>${esc(k.name)}</b><span class="spacer">${k.readable ? '' : esc(t('pl.err.tl_key'))}</span></div>`);
+        if (!on && k.readable) r.append(Kit.btn(t('tl.sign.use'), { icon: 'upload', cls: 'sm primary', online: true }, async () => { if (await confirmBox(t('tl.sign.use'), `<p>${esc(t('tl.sign.useMsg', { n: k.name }))}</p>`, { okText: t('tl.sign.use'), danger: false })) Kit.done(await S.use(k.id)); }), Kit.btn(t('tl.sign.local'), { cls: 'sm ghost', title: t('tl.sign.localTip') }, async () => Kit.done(await S.use(k.id, { onlyLocal: true }))));
+        if (k.readable) r.append(Kit.btn('', { icon: 'eye', cls: 'sm ghost', title: t('tl.sign.show') }, async () => { const x = await S.reveal(k.id); if (TL.quiet(ctx, x)) openModal({ title: k.name, iconName: 'key', width: 520, body: h(`<div class="field"><label>Base64</label><input class="input mono" readonly value="${esc(x.key)}"></div>`), buttons: [{ label: t('tl.close'), value: null }] }); }));
+        if (!on) r.append(Kit.btn('', { icon: 'trash', cls: 'sm ghost', title: t('tl.delete') }, async () => { if (await confirmBox(t('tl.delete'), esc(t('tl.sign.delMsg', { n: k.name })), { okText: t('tl.delete'), danger: true })) TL.quiet(ctx, await S.remove(k.id)); })); box.appendChild(r); }
+      refresh(); online();
+    }
+    const add = Kit.card({ title: t('tl.sign.new'), icon: 'plus' }); const nm = TL.input('', { ph: t('tl.name') }); const kind = TL.seg([['pass', t('tl.sign.pass')], ['key', 'Base64']], 'pass', () => { pw.value = ''; pw.type = kind.value === 'pass' ? 'password' : 'text'; meter.set(0, ''); meter.classList.toggle('hidden', kind.value !== 'pass'); }); const pw = TL.input('', { type: 'password' }); const meter = Kit.meter({ label: t('tl.sign.strength'), max: 100 });
+    pw.oninput = async () => { if (kind.value !== 'pass') return; const r = await S.strength(pw.value); meter.set(Math.min(100, r.score), pw.value ? t(`tl.sign.${r.level}`) : ''); meter.classList.toggle('bad', r.level === 'weak' && !!pw.value); }; meter.set(0, '');
+    add.body.append(TL.grid(TL.field(t('tl.name'), nm), TL.field(t('tl.sign.source'), kind), TL.field(t('tl.sign.secret'), pw)), meter, TL.row(Kit.btn(t('tl.add'), { icon: 'plus' }, async () => { const r = kind.value === 'pass' ? await S.add(nm.value, pw.value) : await S.addKey(nm.value, pw.value); if (TL.quiet(ctx, r)) { nm.value = ''; pw.value = ''; meter.set(0, ''); } })));
+    const g = h('<div class="k-grid"></div>'); g.append(state, add); el.append(g, keys); const online = Kit.needOnline(ctx, el); paint(await S.list()); ctx.onSvc('tlsign', 'state', paint); ctx.onSvc('tlsign', 'stats', paintStats);
+  } });
+})();

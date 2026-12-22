@@ -20,7 +20,7 @@ class FlightHud {
   destroy() { cancelAnimationFrame(this.raf); }
 
   frame(now) {
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     const c = this.canvas;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -201,7 +201,7 @@ class InstrumentPanel {
   }
 
   frame(now) {
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     if (!this.visible) return;
     const live = !!(this.target && this.state.linked);

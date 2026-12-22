@@ -1,0 +1,80 @@
+/* Yapılandırma / ayarlama sayfaları */
+.cf2-empty { display: grid; justify-items: center; gap: 12px; padding: 48px 20px; color: var(--text-3); } .cf2-empty > svg.i { width: 34px; height: 34px; } .cf2-empty b { font-weight: 500; color: var(--text-2); }
+.cf2-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; } .cf2-bar .spacer { flex: 1; }
+.cf2-search { position: relative; display: block; flex: 0 1 300px; min-width: 180px; } .cf2-search .input { width: 100%; height: 34px; padding-inline-start: 32px; } .cf2-search > svg.i { position: absolute; inset-inline-start: 10px; top: 9px; color: var(--text-3); z-index: 1; }
+.cf2-seg button { font-size: 12.3px; padding: 5px 11px; }
+.cf2-warn { color: var(--warn); font-size: 12px; margin: 8px 0 0; } .cf2-warn svg.i { width: 12px; height: 12px; vertical-align: -2px; }
+.cf2-log { max-height: 220px; overflow: auto; font-size: 12.3px; user-select: text; } .cf2-log > div { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); } .cf2-log time { font: 11.3px var(--mono); color: var(--text-3); flex: none; } .cf2-log.none::before { content: attr(data-empty); color: var(--text-3); }
+.cf2-wide { grid-column: 1 / -1; }
+
+/* Kaydırıcı kartları */
+.cf2-sliders { margin-bottom: 14px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.cf2-ends { display: flex; justify-content: space-between; font-size: 11.6px; color: var(--text-3); } .cf2-simple > [type=range] { width: 100%; margin: 6px 0 10px; } .cf2-simple.busy { opacity: .6; }
+.cf2-simple-v { display: flex; align-items: center; gap: 8px; } .cf2-simple-v .input { width: 92px; height: 32px; font-family: var(--mono); } .cf2-simple-v small { color: var(--text-3); }
+.cf2-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; } .cf2-chips code { font: 10.8px var(--mono); color: var(--text-3); padding: 2px 7px; border-radius: 6px; background: var(--surface-2); } .cf2-chips b { color: var(--text-2); }
+
+/* Kazanç tablosu */
+.k-param.cf2-mx { display: block; border: 0; padding: 0; margin: 0; overflow-x: auto; } .cf2-mx table { border-collapse: collapse; width: 100%; }
+.cf2-mx th { font-size: 11px; font-weight: 600; color: var(--text-3); padding: 4px 5px; text-align: center; white-space: nowrap; } .cf2-mx tbody th { text-align: start; font-size: 12.3px; color: var(--text); padding-inline-start: 0; }
+.cf2-mx td { padding: 3px 4px; text-align: center; border-inline-start: 0; } .cf2-mx td .input { width: 100%; min-width: 62px; height: 30px; padding: 0 7px; font: 12px var(--mono); text-align: end; direction: ltr; } .cf2-mx td.dirty .input { border-color: var(--warn); } .cf2-mx .odd { color: var(--warn); }
+.k-form.cols > .k-card:has(.cf2-mx-wide) { column-span: all; }
+.cf2-lock { margin-bottom: 10px; } .cf2-mx + .k-param { margin-top: 8px; }
+
+/* Bütün parametreler */
+.pg[data-page="cf2raw"], .pg[data-page="cf2std"], .pg[data-page="cf2term"], .pg[data-page="cf2files"] { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 18px; }
+.pg[data-page="cf2raw"] > .pg-body, .pg[data-page="cf2std"] > .pg-body, .pg[data-page="cf2term"] > .pg-body, .pg[data-page="cf2files"] > .pg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.cf2-raw { flex: 1; min-height: 0; display: grid; grid-template-columns: 168px minmax(0, 1fr) 290px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.cf2-raw:has(.cf2-side.none) { grid-template-columns: 168px minmax(0, 1fr); } .cf2-side.none { display: none; }
+.cf2-tree { overflow: auto; padding: 8px 6px; border-inline-end: 1px solid var(--border); background: var(--bg-2); }
+.cf2-tree button { display: flex; align-items: center; gap: 5px; width: 100%; min-height: 27px; padding: 3px 8px; border: 0; border-radius: 7px; background: none; color: var(--text-2); font-size: 12.2px; cursor: pointer; text-align: start; } .cf2-tree button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .cf2-tree button small { color: var(--text-3); font-size: 10.8px; } .cf2-tree button svg.i { width: 12px; height: 12px; margin-inline-start: -4px; }
+.cf2-tree button.sub { padding-inline-start: 24px; } .cf2-tree button:hover { background: var(--surface-2); } .cf2-tree button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.cf2-list { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.cf2-lhead, .cf2-r { display: grid; grid-template-columns: 26px minmax(150px, 210px) 104px 76px minmax(60px, 150px) minmax(0, 1fr); gap: 10px; align-items: center; padding: 0 10px; }
+.cf2-lhead { height: 32px; flex: none; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--text-3); padding-inline-end: 16px; } .cf2-lhead button { border: 0; background: none; font: inherit; color: inherit; text-align: start; padding: 0; cursor: pointer; }
+.cf2-scroll { flex: 1; min-height: 0; overflow: auto; outline: none; } .cf2-pad { position: relative; }
+.cf2-r { position: absolute; inset-inline: 0; height: 34px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); font-size: 12.2px; } .cf2-r:hover { background: color-mix(in srgb, var(--surface-2) 70%, transparent); } .cf2-r.on { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cf2-r code { font: 12px var(--mono); overflow: hidden; text-overflow: ellipsis; user-select: text; } .cf2-r .input { height: 26px; padding: 0 8px; font: 12px var(--mono); width: 100%; direction: ltr; } .cf2-r span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); } .cf2-r .t { color: var(--text-2); } .cf2-r .d { font: 11.5px var(--mono); } .cf2-r .d.diff { color: var(--accent); }
+.cf2-r.dirty .input { border-color: var(--warn); } .cf2-r.ok .input { border-color: var(--ok); } .cf2-r.bad .input { border-color: var(--err); } .cf2-r .input.odd { color: var(--warn); }
+.cf2-r .star { border: 0; background: none; color: var(--border-strong); cursor: pointer; font-size: 14px; padding: 0; } .cf2-r .star.on { color: var(--warn); }
+.cf2-lfoot { flex: none; padding: 7px 12px; border-top: 1px solid var(--border); font-size: 11.6px; color: var(--text-3); }
+.cf2-side { overflow: auto; padding: 14px; border-inline-start: 1px solid var(--border); background: var(--bg-2); } .cf2-side .k-param { grid-template-columns: 1fr; margin: 0; padding: 0; border: 0; gap: 9px; } .cf2-side .k-bits { flex-direction: column; } .cf2-side dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 14px 0; font-size: 12px; } .cf2-side dt { color: var(--text-3); } .cf2-side dd { margin: 0; font-family: var(--mono); }
+.cf2-diff { max-height: 46vh; overflow: auto; } .cf2-diff > div { display: grid; grid-template-columns: 1fr auto 14px minmax(70px, auto); gap: 10px; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--border); font-size: 12.3px; } .cf2-diff code { font: 12px var(--mono); color: var(--text); } .cf2-diff span, .cf2-diff b { font-family: var(--mono); text-align: end; } .cf2-diff svg.i { width: 12px; height: 12px; } .cf2-diff .odd b { color: var(--warn); }
+.cf2-cmp .k-table { max-height: 50vh; margin-top: 10px; } .cf2-cmp td small { display: block; color: var(--text-3); } .cf2-cmp small { color: var(--text-3); } .cf2-cmp details { margin-top: 10px; font-size: 12px; color: var(--text-2); } .cf2-cmp details code { font-size: 11px; }
+.cf2-frames .cf2-search { margin-bottom: 10px; } .cf2-frame-list { max-height: 50vh; overflow: auto; } .cf2-frame-list button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; text-align: start; } .cf2-frame-list button:hover { background: var(--surface-2); } .cf2-frame-list span { flex: 1; } .cf2-frame-list small { color: var(--text-3); }
+.cf2-std { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; } .cf2-stdbody { overflow: auto; padding: 6px 18px 18px; } .cf2-stdbody .k-card { border: 0; padding: 10px 0; margin: 0; } .cf2-stdbody > .k-note { margin-top: 12px; }
+.pg[data-page="cf2user"] .k-param { padding-inline-end: 40px; position: relative; } .cf2-x { position: absolute; inset-inline-end: 4px; top: 10px; }
+.pg[data-page="cf2user"] .k-card > header { display: none; }
+
+/* PID, çentik */
+.cf2-rate { width: 92px; height: 34px; } .cf2-pidstats { margin-top: 12px; }
+.cf2-notch { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); gap: 14px; align-items: start; } @media (max-width: 1250px) { .cf2-notch { grid-template-columns: 1fr; } }
+.cf2-notch .k-stats { margin-top: 12px; } .cf2-thr { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.3px; } .cf2-thr label { display: flex; align-items: center; gap: 9px; } .cf2-thr span { color: var(--text-2); } .cf2-thr .input { height: 30px; width: 92px; padding-block: 0; } .cf2-thr output { font-family: var(--mono); min-width: 42px; }
+
+/* OSD */
+.cf2-osd { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; margin-bottom: 14px; }
+.cf2-screen { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; outline: none; border: 1px solid var(--border); background: linear-gradient(180deg, #3b6ea5 0%, #7fa9cc 52%, #6d7f4a 53%, #3e4a2a 100%); touch-action: none; direction: ltr; }
+.cf2-screen .it { position: absolute; left: calc(var(--x) * 100% / var(--c)); top: calc(var(--y) * 100% / var(--r)); height: calc(100% / var(--r)); display: flex; cursor: grab; border-radius: 3px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 1px #000; } .cf2-screen .it:hover { background: rgb(0 0 0 / .3); } .cf2-screen .it.on { background: rgb(0 0 0 / .45); box-shadow: 0 0 0 1.5px #22d3ee; } .cf2-screen .it.dirty { color: #fde68a; } .cf2-screen .it.bad { box-shadow: 0 0 0 1.5px #f87171; }
+.cf2-screen .it b { width: calc(100cqw / var(--c)); font: 700 calc(100cqw / var(--c) * 1.25) / calc(56.25cqw / var(--r)) var(--mono); text-align: center; overflow: visible; }
+.cf2-screen .ntsc { position: absolute; inset-inline: 0; top: calc(13 * 100% / var(--r)); border-top: 1px dashed rgb(255 255 255 / .45); }
+.cf2-osd-info { margin-top: 8px; font-size: 11.8px; color: var(--text-3); } .cf2-osd-info.bad { color: var(--warn); }
+.cf2-osd-items { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 6px; } .cf2-osd-items .row { display: flex; align-items: center; gap: 7px; padding: 3px 7px; border-radius: 7px; } .cf2-osd-items .row.on { background: color-mix(in srgb, var(--accent) 12%, transparent); } .cf2-osd-items span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 11.8px var(--mono); cursor: pointer; } .cf2-osd-items .input { width: 42px; height: 26px; padding: 0 6px; font: 11.8px var(--mono); text-align: end; }
+.cf2-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .cf2-slot { display: grid; gap: 12px; } .cf2-slot .input { width: 100%; min-width: 0; }
+
+/* Dosyalar, terminal, betikler */
+.cf2-crumbs { display: flex; align-items: center; gap: 3px; min-width: 0; direction: ltr; } .cf2-crumbs button { border: 0; background: none; padding: 5px 7px; border-radius: 7px; cursor: pointer; color: var(--text-2); font: 12.5px var(--mono); } .cf2-crumbs button:hover { background: var(--surface-2); color: var(--text); } .cf2-crumbs > svg.i { width: 12px; height: 12px; color: var(--text-3); }
+.cf2-files { flex: 1; min-height: 0; display: grid; grid-template-columns: 178px minmax(0, 1fr); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); } .cf2-files.drop { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); } .cf2-files .cf2-tree button svg.i { width: 14px; height: 14px; margin: 0 4px 0 0; }
+.cf2-flist { overflow: auto; outline: none; } .cf2-flist.busy { opacity: .5; } .cf2-flist table { width: 100%; border-collapse: collapse; font-size: 12.6px; } .cf2-flist th { position: sticky; top: 0; background: var(--surface-2); font-size: 11px; color: var(--text-3); text-align: start; padding: 8px 12px; } .cf2-flist td { padding: 6px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); color: var(--text-2); white-space: nowrap; } .cf2-flist .n { text-align: end; } .cf2-flist td svg.i { width: 15px; height: 15px; vertical-align: -3px; margin-inline-end: 9px; color: var(--accent); } .cf2-flist td span { color: var(--text); cursor: pointer; } .cf2-flist tr:hover td { background: var(--surface-2); } .cf2-flist tr.on td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.cf2-xfer { display: grid; grid-template-columns: minmax(120px, 280px) 1fr auto auto; align-items: center; gap: 12px; padding: 9px 13px; margin-block: 10px; border: 1px solid var(--border-strong); border-radius: 11px; background: var(--surface-2); font-size: 12px; } .cf2-xfer span:first-child { overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); } .cf2-xfer .progress { margin: 0; } .cf2-xfer output { color: var(--text-3); }
+.cf2-out { flex: 1; min-height: 0; margin: 0; overflow: auto; padding: 14px; border: 1px solid var(--border); border-radius: 12px 12px 0 0; background: #0a0e15; color: #d7e0ec; font: 12.6px/1.5 var(--mono); white-space: pre-wrap; user-select: text; outline: none; direction: ltr; }
+.cf2-in { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px; background: var(--surface); direction: ltr; } .cf2-in span { color: var(--accent); font-family: var(--mono); } .cf2-in .input { flex: 1; border: 0; background: none; box-shadow: none; font-family: var(--mono); padding: 0; } .cf2-dev { height: 34px; max-width: 170px; padding-block: 0; }
+.cf2-code { width: 100%; height: 54vh; direction: ltr; tab-size: 2; white-space: pre; }
+.cf2-scripts .row { display: flex; align-items: center; gap: 9px; padding: 7px 4px; border-bottom: 1px solid var(--border); } .cf2-scripts .row:last-child { border: 0; } .cf2-scripts b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 12.6px var(--mono); } .cf2-scripts small { color: var(--text-3); }
+
+/* Uygulama */
+.cf2-set { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 12.8px; } .cf2-set > span:first-child { flex: 1; min-width: 0; } .cf2-set small { color: var(--text-3); } .cf2-set .input { width: 170px; height: 32px; padding-block: 0; } .cf2-app .k-card .btn.primary { margin-top: 10px; }
+.cf2-path { display: block; padding: 9px 11px; margin-bottom: 10px; border-radius: 9px; background: var(--bg-2); font: 12px var(--mono); overflow-wrap: anywhere; user-select: text; } .cf2-url { width: 100%; margin: 8px 0 10px; font-family: var(--mono); font-size: 12px; } .cf2-sr { margin-top: 14px; }
+.k-grid.cf2-app { display: block; columns: 340px 3; column-gap: 14px; } .cf2-app > .k-card { break-inside: avoid; margin-bottom: 14px; } .cf2-sr { margin-top: 0; }
+.k-stats + .btn { margin-top: 12px; }
+.cf2-cmp th:first-child, .cf2-cmp td:first-child { width: 40px; }
+.cf2-nop > :not(.cf2-empty):not(.k-note) { display: none !important; }
+.cf2-sr:not(:empty) { margin-top: 14px; }
