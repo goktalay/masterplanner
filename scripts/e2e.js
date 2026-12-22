@@ -1,6 +1,7 @@
 'use strict';
 
 // Uygulamayı gerçek Electron penceresiyle açar (sahte hesap sunucusu + araç benzetimcisi). Geliştirme ve ekran görüntüsü aracı.
+//   (MPL_E2E_APP=<paketlenmiş uygulama> verilirse kaynak yerine onu açar)
 //   xvfb-run -a node scripts/e2e.js [--shots klasör] [--pages id,id | all] [--theme dark|light] [--lang tr] [--offline] [--wait ms]
 // Modül olarak: const { launch } = require('./scripts/e2e'); const x = await launch({ offline: false }); … x.main, x.planner, x.app; await x.close();
 // Her çalıştırma kendi kapılarını ve geçici klasörünü kullanır; aynı anda birkaç tanesi çalışabilir.
@@ -15,7 +16,7 @@ const { tcpPort } = require('../test/helpers');
 
 const ROOT = path.join(__dirname, '..');
 
-async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOpts = {}, scale = 1, width = 1560, height = 960, login = true, connect = true, api = '' } = {}) {
+async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOpts = {}, scale = 1, width = 1560, height = 960, login = true, connect = true, api = '', packaged = process.env.MPL_E2E_APP || '' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mpl-e2e-'));
   const mock = createMock();
   await new Promise((r) => mock.server.listen(0, '127.0.0.1', r));
@@ -24,7 +25,7 @@ async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOp
   if (sim) await sim.start();
   fs.writeFileSync(path.join(dir, 'store.json'), JSON.stringify({ settings: { appTheme: theme, language: lang, logDir: path.join(dir, 'logs') } }));
   const env = { ...process.env, MPL_API: api || `http://127.0.0.1:${mock.server.address().port}`, MPL_USER_DATA: dir, XDG_CONFIG_HOME: dir };
-  const app = await _electron.launch({ executablePath: path.join(ROOT, 'node_modules/electron/dist/electron'), args: [ROOT, '--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', `--force-device-scale-factor=${scale}`], env, colorScheme: theme === 'light' ? 'light' : 'dark' });
+  const app = await _electron.launch({ executablePath: packaged || path.join(ROOT, 'node_modules/electron/dist/electron'), args: [...(packaged ? [] : [ROOT]), '--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', `--force-device-scale-factor=${scale}`], env, colorScheme: theme === 'light' ? 'light' : 'dark' });
   const errors = [];
   const watch = (w) => { w.on('pageerror', (e) => errors.push(`[sayfa] ${e.stack || e.message}`)); w.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load resource|GroupMarker/.test(m.text())) errors.push(`[konsol] ${m.text()}`); }); };
   app.on('window', watch);

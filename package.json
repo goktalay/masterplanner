@@ -33,7 +33,7 @@
     "appId": "com.masterplanner.app",
     "productName": "Master Planner",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**/*", "build/icon.png", "package.json", "LICENSE"],
+    "files": ["src/**/*", "!src/**/tools/gen-*.js", "build/icon.png", "package.json", "LICENSE"],
     "asarUnpack": ["node_modules/@napi-rs/**", "node_modules/@serialport/**"],
     "win": {
       "icon": "build/icon.ico",

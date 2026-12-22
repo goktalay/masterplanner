@@ -144,6 +144,20 @@
     if (!dragging) range.value = r.duration ? (r.position / r.duration) * 1000 : 0;
   });
 
+  // Üst menü: sığdığı kadar yazı göster
+  const top = document.querySelector('.pl-top');
+  let lastFit = '';
+  function fitTop() {
+    const key = [top.clientWidth, ...[...top.children].filter((c) => c.id !== 'plSecs' && !c.classList.contains('pl-gap')).map((c) => Math.ceil(c.scrollWidth / 12))].join();
+    if (key === lastFit) return; // birkaç piksellik oynamada menü zıplamasın
+    lastFit = key;
+    top.classList.add('measure');
+    for (const lvl of ['0', '1', '2', '3']) { top.dataset.fit = lvl; if (top.scrollWidth <= top.clientWidth) break; }
+    top.classList.remove('measure');
+  }
+  const ro = new ResizeObserver(fitTop);
+  for (const c of [top, ...top.children]) if (c.id !== 'plSecs' && !c.classList.contains('pl-gap')) ro.observe(c);
+
   // Klavye: Ctrl+1…8 bölüm, F5 parametreleri yeniden oku, Ctrl+K sayfa ara
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('.modal-backdrop')) return;
@@ -153,6 +167,7 @@
   });
 
   paintState();
+  fitTop();
   Planner.open(solo || localStorage.getItem('page') || 'flight');
   window.plannerReady = true;
 })();

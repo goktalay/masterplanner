@@ -10,7 +10,7 @@ input[type=range], input[type=checkbox], input[type=radio], progress { accent-co
 .pl-id > div { min-width: 0; }
 .pl-name { font-weight: 650; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-url { font: 11px var(--mono); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-secs { display: flex; gap: 2px; }
+.pl-secs { display: flex; flex: none; gap: 2px; }
 .pl-secs button { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 11px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; white-space: nowrap; }
 .pl-secs button svg.i { width: 16px; height: 16px; }
 .pl-secs button:hover { background: var(--surface-2); color: var(--text); }
@@ -100,7 +100,11 @@ input[type=range], input[type=checkbox], input[type=radio], progress { accent-co
 .k-legend { display: flex; flex-wrap: wrap; gap: 2px 4px; padding-bottom: 4px; } .k-legend button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 11.8px; padding: 3px 7px; border-radius: 6px; cursor: pointer; } .k-legend button:hover { background: var(--surface-2); } .k-legend button.off { opacity: .4; } .k-legend i, .k-tip i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; } .k-legend output { font: 11px var(--mono); color: var(--text); }
 .k-tip { position: absolute; top: 34px; pointer-events: none; padding: 7px 10px; border-radius: 9px; background: var(--surface-3); border: 1px solid var(--border-strong); font-size: 11.6px; z-index: 4; max-width: 300px; } .k-tip div { display: flex; align-items: center; gap: 7px; } .k-tip b { margin-inline-start: auto; padding-inline-start: 14px; font-family: var(--mono); font-weight: 500; }
 .msg-list { height: 60vh; overflow: auto; font-size: 12.5px; } .msg-list > div { display: flex; gap: 12px; padding: 5px 4px; border-bottom: 1px solid var(--border); } .msg-list time { font: 11.5px var(--mono); color: var(--text-3); flex: none; } .msg-list .sev0, .msg-list .sev1, .msg-list .sev2, .msg-list .sev3 { color: var(--err); } .msg-list .sev4 { color: var(--warn); }
-@media (max-width: 1700px) { .pl-secs button span { display: none; } .pl-secs button.on span { display: inline; } }
+/* Üst menü genişliğe göre: 0 simge + ad, 1 yalnız ad, 2 yalnız simge, 3 göstergeler de gizli (planner-start.js seçer) */
+.pl-top[data-fit="1"] .pl-secs button { padding: 0 9px; } .pl-top[data-fit="1"] .pl-secs button svg.i { display: none; }
+.pl-top:is([data-fit="2"], [data-fit="3"]) .pl-secs button span { display: none; } .pl-top:is([data-fit="2"], [data-fit="3"]) .pl-secs button.on span { display: inline; }
+.pl-top[data-fit="3"] .pl-chips { display: none; }
+.pl-top.measure .pl-status { flex: none; }
 @media (max-width: 1150px) { .pl-chips { display: none; } .pl-status span { display: none; } }
 
 /* Ortak harita parçaları (globe.js, map2d.js, mapkit.js) */
