@@ -140,7 +140,7 @@ test('hizmet: karttaki anahtarları imzalı komutlarla yönetir', { timeout: 600
   const x = await rig(); try {
     assert.deepEqual((await x.m.boardKeys()).keys, []); assert.equal((await x.m.boardAdd('own')).error, 'su_need_private');
     assert.equal((await x.m.boardAdd('ardupilot')).error, 'su_own_first'); assert.equal(x.sim.su.keys.filter(Boolean).length, 0); // boş kart kilitlenmemeli
-    const k = await x.m.keyGenerate(); assert.ok(k.ok); assert.equal(fs.statSync(k.file).mode & 0o777, 0o600); assert.equal(fw.decodeKey(fs.readFileSync(k.pubFile, 'utf8')).key.toString('base64'), k.pub);
+    const k = await x.m.keyGenerate(); assert.ok(k.ok); if (process.platform !== 'win32') assert.equal(fs.statSync(k.file).mode & 0o777, 0o600); /* Windows'ta izin biti yok */ assert.equal(fw.decodeKey(fs.readFileSync(k.pubFile, 'utf8')).key.toString('base64'), k.pub);
     let r = await x.m.boardAdd('own'); assert.deepEqual(r.keys.map((q) => [q.index, q.owner]), [[0, 'own']]);
     r = await x.m.boardAdd('ardupilot'); assert.deepEqual(r.keys.map((q) => q.owner), ['own', 'ardupilot', 'ardupilot', 'ardupilot']); // artık her komut imzalı olmalı
     r = await x.m.boardRemove(2); assert.deepEqual(r.keys.map((q) => q.index), [0, 1, 3]); assert.equal(x.sim.su.keys[2], null);
