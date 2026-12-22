@@ -86,13 +86,13 @@
         const act = (b) => row(Kit.btn(cfg.base === b.id ? t('hw.rtk.inUse') : t('hw.rtk.use'), { icon: 'check', cls: `sm ${cfg.base === b.id ? 'primary' : ''}` }, async () => { const r = await svc.useBase(cfg.base === b.id ? null : b.id); if (done(r, null)) { cfg = r.config; paintBases(); } }), Kit.btn('', { icon: 'edit', cls: 'sm', title: t('hw.edit') }, () => editBase(b)), Kit.btn('', { icon: 'trash', cls: 'sm danger', title: t('common.delete') }, async () => { if (!(await confirmBox(t('common.delete'), esc(b.name || '—'), { okText: t('common.delete'), danger: true }))) return; const r = await svc.deleteBase(b.id); bases = r.bases; if (cfg.base === b.id) cfg.base = null; paintBases(); }));
         bt.replaceChildren(Kit.table({ cols: [{ title: t('hw.name'), key: 'name' }, { title: t('hw.lat'), num: true, get: (b) => b.lat.toFixed(8) }, { title: t('hw.lng'), num: true, get: (b) => b.lng.toFixed(8) }, { title: t('hw.altEll'), num: true, get: (b) => b.alt.toFixed(3) }, { title: '', get: act }], rows: bases, empty: t('hw.rtk.noBase') }));
       }
-      let map = null; let mb = null; let mv = null; let dead = false;
+      let map = null; let Marker = null; let mb = null; let mv = null; let dead = false;
       async function drawMap(base) {
         const c = base || veh(); if (!c) { mp.classList.add('hidden'); return; } mp.classList.remove('hidden');
-        if (!map) { map = 'wait'; const sources = await MapKit.sources(); if (dead) return; map = new FlatMap({ container: mp, center: [c.lng, c.lat], zoom: 16, sources, source: MapKit.sourceOf(ctx.settings) }); map.moved = !!base; }
+        if (!map) { map = 'wait'; const r = await MapKit.create({ container: mp, center: [c.lng, c.lat], zoom: 16, settings: ctx.settings, topDown: true }); if (dead) { r.map.remove(); return; } ({ map, Marker } = r); map.moved = !!base; }
         if (map === 'wait') return;
-        if (base) { if (!mb) mb = new FlatMarker({ element: h(`<span class="hw-pin base" title="${esc(t('hw.rtk.base'))}">${icon('signal')}</span>`) }).addTo(map); mb.setLngLat([base.lng, base.lat]); if (!map.moved) { map.moved = true; map.jumpTo({ center: [base.lng, base.lat] }); } }
-        const v = veh(); if (v) { if (!mv) mv = new FlatMarker({ element: h(`<span class="hw-pin" title="${esc(t('hw.vehicle'))}">${icon('takeoff')}</span>`) }).addTo(map); mv.setLngLat([v.lng, v.lat]); }
+        if (base) { if (!mb) mb = new Marker({ element: h(`<span class="hw-pin base" title="${esc(t('hw.rtk.base'))}">${icon('signal')}</span>`) }).addTo(map); mb.setLngLat([base.lng, base.lat]); if (!map.moved) { map.moved = true; map.jumpTo({ center: [base.lng, base.lat] }); } }
+        const v = veh(); if (v) { if (!mv) mv = new Marker({ element: h(`<span class="hw-pin" title="${esc(t('hw.vehicle'))}">${icon('takeoff')}</span>`) }).addTo(map); mv.setLngLat([v.lng, v.lat]); }
       }
       const FIX = ['—', '—', '2D', '3D', 'DGPS', 'RTK Float', 'RTK Fixed'];
       function paintStats(s) {

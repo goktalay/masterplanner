@@ -139,3 +139,13 @@ input[type=range], input[type=checkbox], input[type=radio], progress { accent-co
 .ms-off-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 .mk .ms-note { color: var(--text-3); font-size: 12px; line-height: 1.5; }
 .k-stats > .empty-note { grid-column: 1 / -1; }
+.mk .mk-layers { display: grid; gap: 2px; max-height: 190px; overflow: auto; }
+.mk .mk-ly { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 90px 26px 26px 26px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; }
+.mk .mk-ly:hover { background: var(--bg-2); } .mk .mk-ly label { min-width: 0; } .mk .mk-ly label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk .mk-ly small { color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; } .mk .mk-ly em { color: var(--err); font-style: normal; } .mk .mk-ly input[type=range] { width: 100%; accent-color: var(--accent); } .mk .mk-ly .icon-btn { width: 24px; height: 24px; }
+.mk-src { position: absolute; right: 8px; bottom: 24px; z-index: 6; direction: ltr; }
+.mk-src-b { display: flex; align-items: center; gap: 6px; max-width: 190px; height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; box-shadow: 0 3px 12px rgb(0 0 0 / .22); }
+.mk-src-b:hover { border-color: var(--accent); } .mk-src-b svg.i { width: 14px; height: 14px; color: var(--accent); flex: none; } .mk-src-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-src-pop { position: absolute; right: 0; bottom: 34px; width: 268px; max-height: min(340px, 60vh); overflow: auto; padding: 10px 12px; display: grid; gap: 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); box-shadow: 0 10px 34px rgb(0 0 0 / .34); }
+.mk-src-g b { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 600; color: var(--text-3); } .mk-src-g > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.mk-src-g button { padding: 5px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-2); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; } .mk-src-g button:hover { border-color: var(--accent); } .mk-src-g button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }

@@ -114,6 +114,35 @@ class GlobeMap {
     const prov = new C.UrlTemplateImageryProvider({ url: `mpl://tiles/${def.id}/{z}/{x}/{y}`, maximumLevel: def.maxzoom || 19, credit: def.credit || '' });
     prov.errorEvent.addEventListener(() => this._fire('error', { error: new Error('tile') }));
     w.imageryLayers.addImageryProvider(prov);
+    this.ovl = new Map(); if (this.overlays) this._rasters();
+  }
+
+  // Kullanıcı katmanları (alttan üste): [{ id, kind: 'raster'|'vector', opacity, box: [g, k, b, d], maxzoom, rev, data? }]
+  setOverlays(list) { this.overlays = list; this._rasters(); this._vectors(); }
+  _rasters() {
+    const C = this.C; const want = this.overlays.filter((l) => l.kind === 'raster'); const key = (l) => `${l.id}|${l.rev || ''}`; const il = this.w.imageryLayers;
+    for (const [k, o] of this.ovl) if (!want.some((l) => key(l) === k)) { il.remove(o, true); this.ovl.delete(k); }
+    for (const l of want) {
+      let o = this.ovl.get(key(l));
+      if (!o) { const [s, n, w, e] = l.box; o = il.addImageryProvider(new C.UrlTemplateImageryProvider({ url: `mpl://layer/${l.id}/{z}/{x}/{y}?${encodeURIComponent(l.rev || '')}`, maximumLevel: l.maxzoom, rectangle: C.Rectangle.fromDegrees(w, Math.max(-85, s), e, Math.min(85, n)), hasAlphaChannel: true })); this.ovl.set(key(l), o); }
+      o.alpha = l.opacity; il.raiseToTop(o);
+    }
+  }
+  // Çizgiler araziye ekran kartında oturtulur (yükseklik okumaya gerek yok); noktalar ortak nokta koleksiyonunda
+  async _vectors() {
+    const C = this.C; const want = this.overlays.filter((l) => l.kind === 'vector' && l.data); const sig = JSON.stringify(want.map((l) => [l.id, l.rev, l.opacity])); if (sig === this.vecSig) return; this.vecSig = sig;
+    for (const p of this.vecs || []) this.w.scene.primitives.remove(p); this.vecs = []; for (const id of Object.keys(this.data)) if (id.startsWith('lyr-')) { this._clear(id); delete this.data[id]; } this.layerDefs = this.layerDefs.filter((l) => !l.source.startsWith('lyr-'));
+    const ground = C.GroundPolylinePrimitive.isSupported(this.w.scene); if (ground) await C.GroundPolylinePrimitive.initializeTerrainHeights(); if (this.removed || sig !== this.vecSig) return;
+    for (const l of want) {
+      const id = `lyr-${l.id}`; const inst = []; const rest = [];
+      for (const f of l.data.features) {
+        const g = f.geometry; const pts = g.type === 'LineString' ? g.coordinates : g.type === 'Polygon' ? g.coordinates[0] : null; if (!pts || !ground) { rest.push(f); continue; }
+        const clean = pts.filter((q, i) => !i || q[0] !== pts[i - 1][0] || q[1] !== pts[i - 1][1]); if (clean.length < 2) continue;
+        inst.push(new C.GeometryInstance({ geometry: new C.GroundPolylineGeometry({ positions: C.Cartesian3.fromDegreesArray(clean.flat()), width: 2.5 }), attributes: { color: C.ColorGeometryInstanceAttribute.fromColor((C.Color.fromCssColorString(f.properties.color || '#fb923c') || C.Color.ORANGE).withAlpha(l.opacity)) } }));
+      }
+      if (inst.length) this.vecs.push(this.w.scene.primitives.add(new C.GroundPolylinePrimitive({ geometryInstances: inst, appearance: new C.PolylineColorAppearance(), asynchronous: true })));
+      if (rest.length) { for (const type of ['line', 'fill', 'circle']) this.addLayer({ id: `${id}-${type}`, type, source: id, paint: { 'line-color': '#fb923c', 'fill-color': '#fb923c', 'circle-color': '#fb923c', 'circle-radius': 4 } }); this.data[id] = { type: 'FeatureCollection', features: rest }; this._draw(id); }
+    }
   }
   setLayoutProperty(id, prop, value) { if (prop === 'visibility' && value === 'visible' && this.sources.some((s) => s.id === id)) this.setSource(id); }
 

@@ -179,6 +179,16 @@
     }
     return out;
   }
+  // [ad, metin | bayt] çiftleri → ZIP; yalnız Node
+  function zip(entries) {
+    const zlib = require('zlib'); const { crc32 } = require('../gis/png'); const parts = []; const dir = []; let at = 0; const now = new Date(); const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1); const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    for (const [n, d] of entries) {
+      const name = Buffer.from(n, 'utf8'); const raw = Buffer.from(d); const body = zlib.deflateRawSync(raw, { level: 9 }); const m = Buffer.alloc(26); m.writeUInt16LE(20, 0); m.writeUInt16LE(0x0800, 2); m.writeUInt16LE(8, 4); m.writeUInt16LE(time, 6); m.writeUInt16LE(date, 8); m.writeUInt32LE(crc32(raw), 10); m.writeUInt32LE(body.length, 14); m.writeUInt32LE(raw.length, 18); m.writeUInt16LE(name.length, 22);
+      const lh = Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), m, name, body]); const tail = Buffer.alloc(14); tail.writeUInt32LE(at, 10); dir.push(Buffer.concat([Buffer.from([0x50, 0x4b, 1, 2, 20, 0]), m, tail, name])); parts.push(lh); at += lh.length;
+    }
+    const cd = Buffer.concat(dir); const e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(dir.length, 8); e.writeUInt16LE(dir.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(at, 16); return Buffer.concat([...parts, cd, e]);
+  }
+  const toKmz = (kml) => zip([['doc.kml', kml]]);
   function parseKmz(buf) {
     const z = unzip(buf); const key = [...z.keys()].find((k) => /^doc\.kml$/i.test(k)) || [...z.keys()].find((k) => /\.kml$/i.test(k)); if (!key) throw new Error('not_kml');
     const out = parseKml(z.get(key).toString('utf8')); const dir = key.includes('/') ? key.slice(0, key.lastIndexOf('/') + 1) : '';
@@ -272,6 +282,6 @@
     return out;
   }
 
-  const api = { parseXml, parseKml, parseKmz, parseGpx, parseShp, parseDbf, parsePrj, parseDxf, parseGeoJson, unzip, parsePoly, writePoly, parseFen, writeFen, parseRally, writeRally, parsePoi, writePoi, toKml, toGpx, readWpl, writeWpl, readPlan, parseExif };
+  const api = { parseXml, parseKml, parseKmz, parseGpx, parseShp, parseDbf, parsePrj, parseDxf, parseGeoJson, unzip, zip, toKmz, parsePoly, writePoly, parseFen, writeFen, parseRally, writeRally, parsePoi, writePoi, toKml, toGpx, readWpl, writeWpl, readPlan, parseExif };
   if (node) module.exports = api; else (root.FP = root.FP || {}).files = api;
 })(typeof self !== 'undefined' ? self : this);

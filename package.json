@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@napi-rs/keyring": "^2.1.1",
-    "serialport": "^12.0.0"
+    "serialport": "^12.0.0",
+    "ssh2": "^1.17.0"
   },
   "devDependencies": {
     "cesium": "^1.123.1",
@@ -33,7 +34,7 @@
     "appId": "com.masterplanner.app",
     "productName": "Master Planner",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**/*", "!src/**/tools/gen-*.js", "build/icon.png", "package.json", "LICENSE"],
+    "files": ["src/**/*", "!src/**/tools/gen-*.js", "build/icon.png", "package.json", "LICENSE", "!node_modules/cpu-features/**", "!node_modules/nan/**", "!node_modules/buildcheck/**", "!node_modules/ssh2/lib/protocol/crypto/build/**", "!node_modules/ssh2/{test,examples}/**"],
     "asarUnpack": ["node_modules/@napi-rs/**", "node_modules/@serialport/**"],
     "win": {
       "icon": "build/icon.ico",

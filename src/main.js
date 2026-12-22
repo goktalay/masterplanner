@@ -575,6 +575,12 @@ function registerProtocol() {
       const jpg = data[0] === 0xff && data[1] === 0xd8;
       return new Response(data, { status: 200, headers: { ...headers, 'Content-Type': jpg ? 'image/jpeg' : 'image/png', 'Cache-Control': 'max-age=86400' } });
     }
+    // Kullanıcı katmanı (GeoTIFF/GeoPackage): karo dosyadan o anda üretilir
+    if (u.host === 'layer') {
+      const m = /^\/([a-f0-9]{12})\/(\d+)\/(\d+)\/(\d+)/.exec(u.pathname); const headers = { 'Access-Control-Allow-Origin': '*' };
+      const data = m ? await require('./gis/layers').layers.tile(m[1], Number(m[2]), Number(m[3]), Number(m[4])).catch(() => null) : null;
+      return data ? new Response(data, { status: 200, headers: { ...headers, 'Content-Type': data[0] === 0xff ? 'image/jpeg' : data[0] === 0x52 ? 'image/webp' : 'image/png', 'Cache-Control': 'no-store' } }) : new Response(null, { status: 404, headers });
+    }
     return new Response('not found', { status: 404 });
   });
 }

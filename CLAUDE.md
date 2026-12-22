@@ -22,6 +22,7 @@ Arayüz metinleri 8 dilde, kod yorumları ve belgeler Türkçe.
 | `src/services/<ad>.js` | Ana süreç hizmetleri; **kendiliğinden bulunur** |
 | `src/renderer/pages/<ad>.js/.css` | Planner sayfaları; **kendiliğinden bulunur** |
 | `src/fp/`, `src/lg/` | Uçuş planı ve kayıt inceleme hesapları (arayüzsüz, sınanabilir; `lg` ağır işi Worker'da yapar) |
+| `src/gis/` | Harita katmanları: GeoTIFF, GeoPackage (SQLite) okuyucuları, izdüşümler, karo üretimi (`layers.js` ortak liste; haritaya `mpl://layer/<id>/z/x/y`). Yerel kitaplık yok |
 | `scripts/screenshots.js` | Tanıtım görüntüleri → `docs/screenshots` (`en/`, `manifest.json`); mastertool.download sayfası bunları kullanır |
 | `src/i18n/<paket>.js` | Dil paketleri; **kendiliğinden bulunur** |
 | `src/renderer/planner.js` | Sayfa kaydı ve `ctx` (baştaki açıklama sözleşmedir) |

@@ -17,6 +17,8 @@ const { cut } = require('./tlogtools');
 const { unitText } = require('./dflog');
 const { anonymize } = require('./anon');
 const LT = require('./logtools');
+const { rinex } = require('./rinex');
+const { toBin } = require('./tlog2bin');
 const { bisect } = require('./store');
 const GRAPHS = require('../data/lggraphs.json');
 
@@ -67,14 +69,14 @@ function summary(L) {
   return {
     path: L.path, kind: L.kind, text: !!L.text, vehicle: L.vehicle, firmware: L.firmware, size: L.size, errors: L.errors, count: L.count, range: L.range(), utc0: L.utc0, info: L.info, px4: !!L.px4,
     tables: L.list.filter((T) => T.n).map((T) => ({ name: T.name, n: T.n, inst: T.inst, instances: T.inst ? T.instances().slice(0, 64) : [], fields: T.fields.map((f) => ({ name: f.name, unit: f.unit || '', raw: unitText(f.unit, f.mult), text: f.type === 'str', arr: f.arr || null })) })).sort((a, b) => (a.name.includes('@') ? 1 : 0) - (b.name.includes('@') ? 1 : 0) || a.name.localeCompare(b.name)),
-    modes: F.modes(L), arm: F.armChanges(L), events: F.events(L).slice(0, 5000), errs: F.errors(L).slice(0, 5000), texts: F.texts(L).slice(0, 20000), stats: F.stats(L), params: L.params.size, graphs: graphsFor(L), hasFiles: !!(F.tb(L, 'FILE') && F.tb(L, 'FILE').has('Data')), missions: E.missions(L).map((m) => m.items.length), rally: !!F.tb(L, 'RALY'),
+    modes: F.modes(L), arm: F.armChanges(L), events: F.events(L).slice(0, 5000), errs: F.errors(L).slice(0, 5000), texts: F.texts(L).slice(0, 20000), stats: F.stats(L), params: L.params.size, graphs: graphsFor(L), hasFiles: !!(F.tb(L, 'FILE') && F.tb(L, 'FILE').has('Data')), missions: E.missions(L).map((m) => m.items.length), rally: !!F.tb(L, 'RALY'), raw: !!(F.tb(L, 'GRXS') || F.tb(L, 'GRAW')),
   };
 }
 
 const EXPORT = {
   text: (o, p) => E.text(need(), o.file, { onProgress: p }), csvAll: (o, p) => E.csvAll(need(), o.file, { onProgress: p }), csvTable: (o) => E.csvTable(need(), o.table, o.file, { inst: o.inst ?? null }),
   csvSeries: (o) => E.csvSeries(need(), o.exprs.flatMap((e) => evalExpr(e)), o.file, { from: o.from ?? undefined, to: o.to ?? undefined }),
-  kml: (o) => E.kml(need(), o.file), kmlfp: (o) => E.kmlFirstPerson(need(), o.file), gpx: (o) => E.gpx(need(), o.file), mat: (o, p) => E.mat(need(), o.file, { onProgress: p }), params: (o) => E.params(need(), o.file), missions: (o) => E.writeMissions(need(), o.file), rally: (o) => E.rally(need(), o.file), dash: (o, p) => LT.dashware(need(), o.file, { types: o.types, onProgress: p }), files: (o) => E.files(need(), o.file),
+  kml: (o) => E.kml(need(), o.file), kmz: (o) => E.kmz(need(), o.file), rinex: (o) => rinex(need(), o.file), kmlfp: (o) => E.kmlFirstPerson(need(), o.file), gpx: (o) => E.gpx(need(), o.file), mat: (o, p) => E.mat(need(), o.file, { onProgress: p }), params: (o) => E.params(need(), o.file), missions: (o) => E.writeMissions(need(), o.file), rally: (o) => E.rally(need(), o.file), dash: (o, p) => LT.dashware(need(), o.file, { types: o.types, onProgress: p }), files: (o) => E.files(need(), o.file),
 };
 
 const OPS = {
@@ -103,6 +105,7 @@ const OPS = {
   anon({ file, out, lat, lng }, p) { return anonymize(file, out, { lat, lng }, { onProgress: p }); },
   split({ file, dir, pieces }, p) { return LT.split(file, dir, pieces, { onProgress: p }); },
   rtcm({ file, out }, p) { return LT.rtcm(file, out, { onProgress: p }); },
+  tobin({ out }, p) { return toBin(need(), out, { onProgress: p }); },
   sortPlan({ dir, skip }, p) { return LT.sortPlan(dir, { skip, onProgress: p }); },
   sortApply({ plan }) { return LT.sortApply(plan); },
   trace({ path }) { return LT.trace(path); },

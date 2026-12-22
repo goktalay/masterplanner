@@ -55,7 +55,7 @@ const options = (list, v) => list.map(([k, l]) => `<option value="${k}" ${String
 // Hakkında › açık kaynak bileşenleri
 const OSS = [
   ['Master Planner', 'GPL-3.0'], ['ArduPilot Mission Planner', 'GPL-3.0'], ['MAVLink', 'LGPL-3.0 / MIT'], ['Electron', 'MIT'], ['Chromium', 'BSD-3-Clause +'],
-  ['Node.js', 'MIT'], ['CesiumJS', 'Apache-2.0'], ['node-serialport', 'MIT'], ['@napi-rs/keyring', 'MIT'],
+  ['Node.js', 'MIT'], ['CesiumJS', 'Apache-2.0'], ['node-serialport', 'MIT'], ['ssh2', 'MIT'], ['@napi-rs/keyring', 'MIT'],
 ];
 
 // Bölümlü ayarlar penceresi (Mastertool standardı): Genel · Hesap · Uçuş · Hakkında

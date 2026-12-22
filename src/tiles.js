@@ -10,20 +10,22 @@
 const fs = require('fs');
 const path = require('path');
 
-// {s}: alt alan (sırayla seçilir), {q}: Bing quadkey
+// {s}: alt alan (sırayla seçilir), {q}: Bing quadkey. provider/kind: seçicide gruplama ve çevrilen ad (mk.kind.*)
 const SOURCES = {
-  esri: { name: 'ESRI Uydu', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', maxzoom: 19, credit: 'Esri, Maxar, Earthstar Geographics' },
-  esri_sokak: { name: 'ESRI Sokak', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', maxzoom: 19, credit: 'Esri' },
-  esri_topo: { name: 'ESRI Topografik', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', maxzoom: 19, credit: 'Esri' },
-  google: { name: 'Google Uydu', url: 'https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
-  google_hibrit: { name: 'Google Hibrit', url: 'https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
-  google_yol: { name: 'Google Yol', url: 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
-  google_arazi: { name: 'Google Arazi', url: 'https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
-  bing: { name: 'Bing Uydu', url: 'https://ecn.t{s}.tiles.virtualearth.net/tiles/a{q}.jpeg?g=14891', s: ['0', '1', '2', '3'], maxzoom: 19, credit: 'Microsoft' },
-  osm: { name: 'OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxzoom: 19, credit: '© OpenStreetMap' },
-  otm: { name: 'OpenTopoMap', url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png', maxzoom: 17, credit: '© OpenTopoMap, © OpenStreetMap' },
-  carto_acik: { name: 'CartoDB Açık', url: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', maxzoom: 19, credit: '© CARTO, © OpenStreetMap' },
-  carto_koyu: { name: 'CartoDB Koyu', url: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', maxzoom: 19, credit: '© CARTO, © OpenStreetMap' },
+  esri: { name: 'ESRI Uydu', provider: 'Esri', kind: 'sat', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', maxzoom: 19, credit: 'Esri, Maxar, Earthstar Geographics' },
+  esri_sokak: { name: 'ESRI Sokak', provider: 'Esri', kind: 'road', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', maxzoom: 19, credit: 'Esri' },
+  esri_topo: { name: 'ESRI Topografik', provider: 'Esri', kind: 'topo', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', maxzoom: 19, credit: 'Esri' },
+  google: { name: 'Google Uydu', provider: 'Google', kind: 'sat', url: 'https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
+  google_hibrit: { name: 'Google Hibrit', provider: 'Google', kind: 'hybrid', url: 'https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
+  google_yol: { name: 'Google Yol', provider: 'Google', kind: 'road', url: 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
+  google_arazi: { name: 'Google Arazi', provider: 'Google', kind: 'terrain', url: 'https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', s: ['0', '1', '2', '3'], maxzoom: 20, credit: 'Google' },
+  bing: { name: 'Bing Uydu', provider: 'Bing', kind: 'sat', url: 'https://ecn.t{s}.tiles.virtualearth.net/tiles/a{q}.jpeg?g=14891&n=z', s: ['0', '1', '2', '3'], maxzoom: 19, credit: 'Microsoft' },
+  bing_hibrit: { name: 'Bing Hibrit', provider: 'Bing', kind: 'hybrid', url: 'https://ecn.t{s}.tiles.virtualearth.net/tiles/h{q}.jpeg?g=14891&n=z', s: ['0', '1', '2', '3'], maxzoom: 19, credit: 'Microsoft' },
+  bing_yol: { name: 'Bing Yol', provider: 'Bing', kind: 'road', url: 'https://ecn.t{s}.tiles.virtualearth.net/tiles/r{q}?g=14891&lbl=l1&stl=h&shading=hill&n=z', s: ['0', '1', '2', '3'], maxzoom: 19, credit: 'Microsoft' },
+  osm: { name: 'OpenStreetMap', provider: 'OpenStreetMap', kind: '', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxzoom: 19, credit: '© OpenStreetMap' },
+  otm: { name: 'OpenTopoMap', provider: 'OpenTopoMap', kind: '', url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png', maxzoom: 17, credit: '© OpenTopoMap, © OpenStreetMap' },
+  carto_acik: { name: 'CartoDB Açık', provider: 'CARTO', kind: 'light', url: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', maxzoom: 19, credit: '© CARTO, © OpenStreetMap' },
+  carto_koyu: { name: 'CartoDB Koyu', provider: 'CARTO', kind: 'dark', url: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', maxzoom: 19, credit: '© CARTO, © OpenStreetMap' },
   // Arazi yüksekliği (terrarium PNG): yükseklik profili ve araziyi izleme için; harita katmanı olarak listelenmez
   dem: { name: 'Arazi yüksekliği', url: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png', maxzoom: 15, credit: 'AWS Terrain Tiles', hidden: true },
 };
@@ -164,7 +166,7 @@ function createTileCache(opts) {
   // Tüm önbelleği ya da tek kaynağı siler
   const clear = (source) => { const s = source ? key(source) : null; return fs.promises.rm(s ? path.join(opts.dir(), s) : opts.dir(), { recursive: true, force: true }); };
   // Harita katmanı olarak seçilebilen kaynaklar
-  const list = () => Object.entries(SOURCES).filter(([, v]) => !v.hidden).map(([id, v]) => ({ id, name: v.name, maxzoom: v.maxzoom, credit: v.credit, custom: !!customOf(id) }));
+  const list = () => Object.entries(SOURCES).filter(([, v]) => !v.hidden).map(([id, v]) => ({ id, name: v.name, provider: v.provider, kind: v.kind, maxzoom: v.maxzoom, credit: v.credit, custom: !!customOf(id) }));
 
   return { get, has, estimate, download, cancel, stats, clear, list, key };
 }

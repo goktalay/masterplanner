@@ -33,11 +33,12 @@ son okunan parametreler görülebilir.
 ## Özellikler
 
 - **Uçuş Verisi:** HUD, harita (3B arazi, iz, ADS-B, ilgi noktaları), hızlı değerler, eylemler, uçuş öncesi liste, kadranlar, servo / röle, gimbal ve kamera, video, canlı grafik, EKF ve titreşim, yakınlık, sesli uyarılar, telemetri kaydını oynatma.
-- **Uçuş Planı:** görev, çit ve toplanma noktaları; tarama ızgarası ve otomatik görev üreticileri; arazi ve yükseklik profili; `.waypoints`, `.plan`, KML / KMZ, SHP ve benzerleri.
+- **Uçuş Planı:** görev, çit ve toplanma noktaları; tarama ızgarası ve otomatik görev üreticileri; arazi ve yükseklik profili; `.waypoints`, `.plan`, KML / KMZ, GeoPackage, SHP ve benzerleri.
+- **Harita:** CesiumJS 3B küre; Google (uydu, hibrit, yol, arazi), Bing (uydu, hibrit, yol), Esri, OpenStreetMap ve diğerleri haritanın sağ altındaki düğmeden seçilir. Kendi GeoTIFF, GeoPackage, KML ve SHP dosyalarınız katman olarak eklenir; çevrimdışı harita indirilebilir.
 - **Kurulum:** yazılım yükleme, sihirbaz, gövde, ivmeölçer, pusula, kumanda, servo, kipler, güvenlik önlemleri, ESC, motor testi; helikopter, uçak, kara ve su altı araçları.
 - **İsteğe bağlı donanım:** SiK telsiz, RTK / NTRIP, DroneCAN, Remote ID, batarya, mesafe ölçer, hava hızı, optik akış, askı, paraşüt, anten izleyici ve diğerleri.
 - **Yapılandırma / Ayar:** temel ve gelişmiş ayar, PID grafiği, titreşim filtresi önizlemesi, AutoTune, açıklamalı parametreler, karşılaştırma ve toplu yazma, OSD düzenleyici, kart dosyaları (MAVFTP), terminal, Lua betikleri.
-- **Kayıtlar:** araçtan indirme, `.bin` / `.log` / `.tlog` / `.ulg` inceleme, otomatik analiz, FFT, pusula uydurma, PID incelemesi, fotoğraf konumlama.
+- **Kayıtlar:** araçtan (MAVLink, MAVFTP) ya da yardımcı bilgisayardan (SSH / SCP) indirme, `.bin` / `.log` / `.tlog` / `.ulg` inceleme; KML / KMZ, GPX, MATLAB ve RINEX çıktısı, `.tlog` → `.bin` çevirme; otomatik analiz, FFT, pusula uydurma, PID incelemesi, fotoğraf konumlama.
 - **Simülasyon:** ArduPilot SITL ve indirme gerektirmeyen yerleşik deneme aracı; rüzgâr ve arıza denemeleri.
 - **Araçlar:** MAVLink denetçisi, komut gönderme, imzalama, MAVLink / NMEA / CoT çıkışları, HTTP ve Google Earth, oyun kumandası, beni izle, sürü, anten izleyici, JavaScript betikleri ve eklentileri.
 - **Skyrex hesabı** (Mastertool ile aynı hesap) ile giriş ve bağlantıların uçtan uca şifreli eşitlenmesi; Gece / Gündüz / Sistem teması; 8 dil.

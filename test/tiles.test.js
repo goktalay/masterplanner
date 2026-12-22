@@ -38,7 +38,10 @@ test('karo önbelleği: ilk istek ağdan, sonrakiler diskten; ağ yokken önbell
   assert.strictEqual((await cache.stats()).files, 0);
   assert.strictEqual(quadkey(3, 3, 5), '213');
   const list = cache.list();
-  assert.strictEqual(list.length, 12);
+  assert.strictEqual(list.length, 14);
+  assert.deepStrictEqual(['Google', 'Bing'].map((p) => list.filter((x) => x.provider === p).map((x) => x.kind).sort()), [['hybrid', 'road', 'sat', 'terrain'], ['hybrid', 'road', 'sat']]);
+  urls.length = 0; for (const id of ['bing_hibrit', 'bing_yol']) await cache.get(id, 3, 3, 5);
+  assert.match(urls[0], /tiles\/h213\.jpeg\?g=\d+/); assert.match(urls[1], /tiles\/r213\?g=\d+/);
   assert.ok(list.find((x) => x.id === 'esri').custom && !list.some((x) => x.id === 'dem'));
 });
 

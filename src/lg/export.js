@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const F = require('./flight');
 const { unitText } = require('./dflog');
+const { toKmz } = require('../fp/files');
 
 // Tamponlu dosya yazıcı. Hata olursa yarım dosya bırakılmaz
 class Out {
@@ -73,6 +74,8 @@ function kml(log, file) {
     o.w('</Document></kml>\n');
   });
 }
+// KMZ: sıkıştırılmış KML (Google Earth doğrudan açar)
+function kmz(log, file) { const tmp = `${file}.tmp`; try { kml(log, tmp); const b = toKmz(fs.readFileSync(tmp)); return write(file, (o) => o.w(b)); } finally { fs.rmSync(tmp, { force: true }); } }
 function photos(log) { const C = F.tb(log, 'CAM') || F.tb(log, 'CAMERA_FEEDBACK'); if (!C) return []; const tl = C.name !== 'CAM'; const la = C.col(tl ? 'lat' : 'Lat'); const lo = C.col(tl ? 'lng' : 'Lng'); const al = C.col(tl ? 'alt_msl' : 'Alt'); return Array.from({ length: C.n }, (_, i) => ({ lat: la[i] * (tl ? 1e-7 : 1), lng: lo[i] * (tl ? 1e-7 : 1), alt: al[i] })); }
 
 // Pilot gözünden tur: Google Earth'te oynatılır
@@ -152,4 +155,4 @@ function files(log, dir) {
   fs.mkdirSync(dir, { recursive: true }); return [...g].map(([n, parts]) => { const size = Math.max(...parts.map(([o, d]) => o + d.length)); if (size > 67108864) throw Object.assign(new Error('dosya çok büyük'), { code: 'bad_log' }); const b = Buffer.alloc(size); for (const [o, d] of parts) d.copy(b, o); const f = path.join(dir, n); fs.writeFileSync(f, b); return f; });
 }
 
-module.exports = { groupCols, val, cell, text, csvAll, csvTable, csvSeries, kml, kmlFirstPerson, gpx, mat, params, missions, writeMissions, rally, files, segments, photos, write, xml, isoAt };
+module.exports = { groupCols, val, cell, text, csvAll, csvTable, csvSeries, kml, kmz, kmlFirstPerson, gpx, mat, params, missions, writeMissions, rally, files, segments, photos, write, xml, isoAt };

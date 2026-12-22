@@ -8,7 +8,7 @@ const { LogWorker } = require('../lg/client');
 const paths = require('../lg/paths');
 
 const LOGS = [{ name: 'Log', extensions: ['bin', 'log', 'tlog', 'rlog', 'ulg'] }];
-const OUT = { text: 'log', csvAll: 'csv', csvTable: 'csv', csvSeries: 'csv', kml: 'kml', kmlfp: 'kml', gpx: 'gpx', mat: 'mat', params: 'param', missions: 'waypoints', rally: 'waypoints', dash: 'csv' };
+const OUT = { text: 'log', csvAll: 'csv', csvTable: 'csv', csvSeries: 'csv', kml: 'kml', kmz: 'kmz', rinex: 'obs', kmlfp: 'kml', gpx: 'gpx', mat: 'mat', params: 'param', missions: 'waypoints', rally: 'waypoints', dash: 'csv' };
 const READ = ['series', 'stats', 'track', 'rows', 'params', 'analyze', 'fftSources', 'fft', 'spectrogram', 'magSources', 'magfit', 'pidSources', 'pid', 'geoInfo', 'geoEstimate', 'geoMatch'];
 
 exports.create = (ctx) => {
@@ -61,6 +61,11 @@ exports.create = (ctx) => {
     async rtcm() {
       if (!cur || cur.kind !== 'tlog') return { ok: false, error: 'tlog_only' }; const out = await ctx.saveFile({ defaultPath: `${stem()}-rtcm.dat`, filters: [{ name: 'RTCM', extensions: ['dat', 'rtcm3'] }] }); if (!out) return { ok: false, error: 'cancelled' }; if (paths.real(out) === paths.real(cur.path)) return { ok: false, error: 'same_file' };
       return { ok: true, ...(await w.call('rtcm', { file: cur.path, out }, progress('export'))) };
+    },
+    // .tlog → .bin: araç günlüğü telemetriden akıtılmışsa o, değilse çevrilmiş kayıt
+    async tobin() {
+      if (!cur || cur.kind !== 'tlog') return { ok: false, error: 'tlog_only' }; const out = await ctx.saveFile({ defaultPath: `${stem()}.bin`, filters: [{ name: 'BIN', extensions: ['bin'] }] }); if (!out) return { ok: false, error: 'cancelled' }; if (paths.real(out) === paths.real(cur.path)) return { ok: false, error: 'same_file' };
+      const r = await w.call('tobin', { out }, progress('export')); paths.allow(out); return { ok: true, ...r };
     },
     reveal(p) { paths.check(p, ctx.dirs.logs()); ctx.shell.showItemInFolder(p); return { ok: true }; },
     // Fotoğraf klasörü

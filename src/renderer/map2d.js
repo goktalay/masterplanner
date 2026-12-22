@@ -50,6 +50,12 @@ class FlatMap {
   setTerrain() {}
   setScene() {}
   setSource(id) { this.setLayoutProperty(id, 'visibility', 'visible'); }
+  // Kullanıcı katmanları (alttan üste); vektörler tuvalde en alta çizilir
+  setOverlays(list) {
+    this.overlays = list.filter((l) => l.kind === 'raster'); for (const id of Object.keys(this.data)) if (id.startsWith('lyr-')) delete this.data[id]; const defs = [];
+    for (const l of list) if (l.kind === 'vector' && l.data) { const id = `lyr-${l.id}`; this.data[id] = l.data; for (const type of ['fill', 'line', 'circle']) defs.push({ id: `${id}-${type}`, type, source: id, paint: { 'line-color': '#fb923c', 'fill-color': '#fb923c', 'fill-opacity': 0.1 * l.opacity, 'circle-color': '#fb923c', 'circle-radius': 4 } }); }
+    this.layers = [...defs, ...this.layers.filter((l) => !String(l.source).startsWith('lyr-'))]; this._later();
+  }
   getBounds() { const w = this.el.clientWidth; const h = this.el.clientHeight; const a = this.unproject(0, 0); const b = this.unproject(w, h); return { north: a.lat, west: a.lng, south: b.lat, east: b.lng }; }
   getCenter() { return { lng: this.center.lng, lat: this.center.lat }; }
   getZoom() { return this.zoom; }
@@ -148,8 +154,8 @@ class FlatMap {
     // --- karolar ---
     const src = this.rasters[this.visible];
     const used = new Set();
-    if (src) {
-      const z = Math.max(0, Math.min(this._maxZoom(), Math.round(this.zoom)));
+    const paint = (name, url, maxzoom, order, opacity, box) => {
+      const z = Math.max(0, Math.min(maxzoom, Math.round(this.zoom)));
       const scale = 2 ** (this.zoom - z);
       const cx = flatX(this.center.lng, z); const cy = flatY(this.center.lat, z);
       const n = 2 ** z;
@@ -157,7 +163,8 @@ class FlatMap {
       const y0 = Math.max(0, Math.floor((cy - h / 2 / scale) / FLAT_TILE)); const y1 = Math.min(n - 1, Math.floor((cy + h / 2 / scale) / FLAT_TILE));
       for (let ty = y0; ty <= y1; ty++) {
         for (let tx = x0; tx <= x1; tx++) {
-          const key = `${this.visible}/${z}/${tx}/${ty}`;
+          if (box && (flatLon((tx + 1) * FLAT_TILE, z) < box[2] || flatLon(tx * FLAT_TILE, z) > box[3] || flatLat(ty * FLAT_TILE, z) < box[0] || flatLat((ty + 1) * FLAT_TILE, z) > box[1])) continue;
+          const key = `${name}/${z}/${tx}/${ty}`;
           used.add(key);
           let img = this.tiles.get(key);
           if (!img) {
@@ -165,18 +172,19 @@ class FlatMap {
             img.draggable = false;
             img.crossOrigin = 'anonymous'; // pencere COEP ile yalıtılmış: başka kaynaktan görseller CORS ile istenmeli
             img.onerror = () => { img.style.visibility = 'hidden'; this._fire('error', { error: new Error('tile') }); };
-            img.src = src.tiles[0].replace('{z}', z).replace('{x}', ((tx % n) + n) % n).replace('{y}', ty);
+            img.src = url.replace('{z}', z).replace('{x}', ((tx % n) + n) % n).replace('{y}', ty);
             this.tiles.set(key, img);
             this.tileBox.appendChild(img);
           }
           const s = img.style;
           s.left = `${Math.round((tx * FLAT_TILE - cx) * scale + w / 2)}px`;
           s.top = `${Math.round((ty * FLAT_TILE - cy) * scale + h / 2)}px`;
-          s.width = s.height = `${Math.ceil(FLAT_TILE * scale) + 1}px`;
+          s.width = s.height = `${Math.ceil(FLAT_TILE * scale) + (box ? 0 : 1)}px`; s.zIndex = order; s.opacity = opacity;
         }
       }
-      this.attrib.textContent = src.attribution || '';
-    }
+    };
+    if (src) { paint(this.visible, src.tiles[0], this._maxZoom(), 0, 1); this.attrib.textContent = src.attribution || ''; }
+    (this.overlays || []).forEach((l, i) => paint(`${l.id}|${l.rev || ''}`, `mpl://layer/${l.id}/{z}/{x}/{y}?${encodeURIComponent(l.rev || '')}`, l.maxzoom, i + 1, l.opacity, l.box));
     for (const [key, img] of this.tiles) if (!used.has(key)) { img.remove(); this.tiles.delete(key); }
 
     // --- çizimler (iz, hedef, ev) ---

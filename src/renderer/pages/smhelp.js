@@ -41,7 +41,7 @@
   } });
 
   // --- Sürüm, lisanslar, tanılama ---
-  const OSS = [['ArduPilot Mission Planner', 'GPL-3.0', 'https://github.com/ArduPilot/MissionPlanner'], ['ArduPilot', 'GPL-3.0', 'https://github.com/ArduPilot/ardupilot'], ['MAVLink', 'LGPL-3.0 / MIT', 'https://github.com/mavlink/mavlink'], ['CesiumJS', 'Apache-2.0', 'https://github.com/CesiumGS/cesium'], ['Electron', 'MIT', 'https://github.com/electron/electron'], ['Node SerialPort', 'MIT', 'https://github.com/serialport/node-serialport'], ['@napi-rs/keyring', 'MIT', 'https://github.com/Brooooooklyn/keyring-node']];
+  const OSS = [['ArduPilot Mission Planner', 'GPL-3.0', 'https://github.com/ArduPilot/MissionPlanner'], ['ArduPilot', 'GPL-3.0', 'https://github.com/ArduPilot/ardupilot'], ['MAVLink', 'LGPL-3.0 / MIT', 'https://github.com/mavlink/mavlink'], ['CesiumJS', 'Apache-2.0', 'https://github.com/CesiumGS/cesium'], ['Electron', 'MIT', 'https://github.com/electron/electron'], ['Node SerialPort', 'MIT', 'https://github.com/serialport/node-serialport'], ['ssh2', 'MIT', 'https://github.com/mscdex/ssh2'], ['@napi-rs/keyring', 'MIT', 'https://github.com/Brooooooklyn/keyring-node']];
 
   Planner.page({ id: 'smabout', section: 'help', order: 3, icon: 'monitor', title: 'sm.about.title', desc: 'sm.about.desc', async mount(el, ctx) {
     const about = await window.api.about();

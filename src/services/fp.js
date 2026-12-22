@@ -7,15 +7,18 @@ const zlib = require('zlib');
 const F = require('../fp/files');
 const G = require('../fp/geo');
 const partial = require('../fp/partial');
+const { readVector } = require('../gis/gpkg');
+const { layers } = require('../gis/layers');
 
 const DATA = path.join(__dirname, '..', 'data');
 const MAX = 64 * 1048576;
-const EXT = ['kml', 'kmz', 'gpx', 'shp', 'dxf', 'json', 'geojson'];
-const CODES = new Set(['not_kml', 'not_gpx', 'not_shp', 'not_dxf', 'not_geojson', 'not_zip', 'not_jpeg', 'projection', 'need_zone', 'too_large', 'bad_xml']);
+const EXT = ['kml', 'kmz', 'gpx', 'shp', 'dxf', 'json', 'geojson', 'gpkg', 'tif', 'tiff'];
+const CODES = new Set(['not_kml', 'not_gpx', 'not_shp', 'not_dxf', 'not_geojson', 'not_zip', 'not_jpeg', 'projection', 'need_zone', 'too_large', 'bad_xml', 'not_gpkg', 'not_tiff', 'no_georef', 'compression']);
 const TEXT = ['waypoints', 'txt', 'plan', 'mission', 'fen', 'poly', 'ral', 'grid'];
 let airports = null; const kmz = new Map();
 
 function readGeo(file, zone) {
+  if (/\.gpkg$/i.test(file)) return readVector(file);
   if (fs.statSync(file).size > MAX) throw new Error('too_large');
   const b = fs.readFileSync(file); const ext = path.extname(file).slice(1).toLowerCase();
   if (ext === 'kmz') return F.parseKmz(b);
@@ -40,9 +43,15 @@ exports.create = (ctx) => {
       const ext = path.extname(file).slice(1).toLowerCase();
       try {
         if (TEXT.includes(ext) || ext === 'json') { if (fs.statSync(file).size > MAX) throw new Error('too_large'); const text = fs.readFileSync(file, 'utf8'); if (ext !== 'json' || /"(plannedHomePosition|MAV_AUTOPILOT)"/.test(text)) return { ok: true, name, ext, text }; }
+        // Görüntüler (GeoTIFF, GeoPackage karoları) ortak harita katmanı olur; GeoPackage'ın çizimleri ayrıca döner
+        if (ext === 'tif' || ext === 'tiff' || ext === 'gpkg') {
+          if (ctx.service) ctx.service('gis'); /* görüntü çözücüyü kurar */ let layer = null; let err = null; try { layer = (await layers.add(file, ['raster']))[0]; } catch (e) { err = e; } if (ext !== 'gpkg') { if (err) throw err; return { ok: true, name, ext, layer }; }
+          const data = readGeo(file); const any = data.points.length + data.lines.length + data.polygons.length; if (!any && !layer && err && err.code !== 'empty') throw err; return { ok: true, name, ext, layer, data: any || !layer ? data : undefined };
+        }
         return { ok: true, name, ext, data: readGeo(file) };
       } catch (e) { return { ...code(e), name }; }
     },
+    async saveKmz(name, kml) { const f = await ctx.saveFile({ defaultPath: `${String(name).replace(/[\\/:*?"<>|]/g, '_')}.kmz`, filters: [{ name: 'KMZ', extensions: ['kmz'] }], data: F.toKmz(String(kml)) }); return f ? { ok: true, path: f } : { ok: true, canceled: true }; },
     reopen(zone) { if (!last) return { ok: false, error: 'unreadable' }; try { return { ok: true, name: path.basename(last), data: readGeo(last, Number(zone) || 0) }; } catch (e) { return code(e); } },
     async openPhoto({ title } = {}) {
       const file = await ctx.openFile({ title, filters: [{ name: 'JPEG', extensions: ['jpg', 'jpeg'] }] }); if (!file) return { ok: true, canceled: true };
