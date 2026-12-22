@@ -80,5 +80,5 @@ jobs:
           T="${{ steps.tag.outputs.name }}"
           V="${T#v}"
           NOTES="$(git for-each-ref --format='%(contents)' "refs/tags/$T" 2>/dev/null)"
-          [ -n "$NOTES" ] || NOTES="Master Planner $V — RTSP / RTP / UDP / SRT / RTMP / HLS akış görüntüleyici, HEX ve paket çözümleme, kayıt, 8 dil."
+          [ -n "$NOTES" ] || NOTES="Master Planner $V — ArduPilot ve PX4 araçları için yer istasyonu: uçuş verisi, görev planı, kurulum, ayar, kayıt inceleme, simülasyon; 8 dil."
           bash scripts/upload-masterplanner.sh "$V" "dist/Master-Planner-Setup-$V.exe" "$NOTES" "dist/Master-Planner-Portable-$V.exe"
