@@ -106,6 +106,7 @@ async function openSettings(s, startTab = 'general') {
           </div>
           <div class="acct-actions">
             <button class="btn sm" type="button" id="s-web">${icon('open')}${esc(t('acct.myAccount'))}</button>
+            <button class="btn sm" type="button" id="s-skyrex">${icon('user')}${esc(t('acct.skyrex'))}</button>
             <span style="flex:1"></span>
             <button class="btn sm danger" type="button" id="s-logout">${icon('logout')}${esc(t('acct.logout'))}</button>
           </div>
@@ -190,6 +191,7 @@ async function openSettings(s, startTab = 'general') {
     else toast(t('sync.error', { msg: r.code }), { type: 'err' });
   };
   q('#s-web').onclick = () => window.api.openWeb('account');
+  q('#s-skyrex').onclick = () => window.api.openWeb('skyrex');
   q('#s-logout').onclick = logout;
   if (acct.local) {
     q('#s-signin').onclick = () => window.api.signIn();

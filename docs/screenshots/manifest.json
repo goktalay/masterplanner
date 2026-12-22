@@ -1,0 +1,50 @@
+[
+ {
+  "file": "01-ana-ekran-gece.png",
+  "theme": "dark",
+  "title": "Bağlantılar",
+  "caption": "Seri, TCP, UDP ve UDPCI bağlantıları kart olarak; tıklayınca planner ayrı pencerede açılır"
+ },
+ {
+  "file": "02-baglanti-ekle-gunduz.png",
+  "theme": "light",
+  "title": "Bağlantı ekleme",
+  "caption": "Türü seçin, portu ya da adresi girin; kaydedip hemen açın"
+ },
+ {
+  "file": "03-ucus-verisi-gece.png",
+  "theme": "dark",
+  "title": "Uçuş verisi ekranı",
+  "caption": "Uçuş göstergesi, harita ve hızlı değerler; görüntü simülatörden alınmıştır"
+ },
+ {
+  "file": "04-ucus-plani-gece.png",
+  "theme": "dark",
+  "title": "Uçuş planı ekranı",
+  "caption": "Görev noktaları haritada ve tabloda; yükseklik profili altta"
+ },
+ {
+  "file": "05-pusula-gece.png",
+  "theme": "dark",
+  "title": "Pusula kurulumu",
+  "caption": "Algılanan pusulalar, öncelik sırası ve araç üstünde kalibrasyon"
+ },
+ {
+  "file": "06-parametreler-gunduz.png",
+  "theme": "light",
+  "title": "Parametre listesi",
+  "caption": "Açıklama, birim ve aralıkla; arama, karşılaştırma ve toplu yazma"
+ },
+ {
+  "file": "07-kayit-gece.png",
+  "theme": "dark",
+  "title": "Kayıt inceleyici",
+  "caption": "Kaydın alanları grafikte, uçuş izi haritada; örnek kayıt"
+ },
+ {
+  "file": "08-simulator-gece.png",
+  "theme": "dark",
+  "title": "Simülatör",
+  "caption": "ArduPilot SITL ya da yerleşik deneme aracı; konum, hız ve rüzgâr seçimi"
+ }
+]

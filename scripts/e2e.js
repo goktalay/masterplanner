@@ -16,7 +16,7 @@ const { tcpPort } = require('../test/helpers');
 
 const ROOT = path.join(__dirname, '..');
 
-async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOpts = {}, scale = 1, width = 1560, height = 960, login = true, connect = true, api = '', packaged = process.env.MPL_E2E_APP || '' } = {}) {
+async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOpts = {}, scale = 1, width = 1560, height = 960, login = true, connect = true, api = '', name = 'Tarla Dronu', packaged = process.env.MPL_E2E_APP || '' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mpl-e2e-'));
   const mock = createMock();
   await new Promise((r) => mock.server.listen(0, '127.0.0.1', r));
@@ -44,7 +44,7 @@ async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOp
   x.main = await until((w) => w.url().includes('index.html'));
   await x.main.waitForSelector('#grid');
   if (!connect) return x;
-  const r = await x.main.evaluate((p) => window.api.saveConnection({ name: 'Tarla Dronu', type: 'tcp', host: '127.0.0.1', port: p, vehicle: 'auto' }), port);
+  const r = await x.main.evaluate(([n, p]) => window.api.saveConnection({ name: n, type: 'tcp', host: '127.0.0.1', port: p, vehicle: 'auto' }), [name, port]);
   x.connId = r.id;
   await x.main.evaluate((id) => window.api.openConnection(id), r.id);
   x.planner = await until((w) => w.url().includes('planner.html'));

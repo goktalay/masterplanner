@@ -83,7 +83,7 @@
       const s = FDX.src(); const f = []; const a = Math.max(0, alt()); const from = [x.lon, x.lat];
       const len = Math.min(20000, Math.max(30, (156543 * Math.cos((x.lat * Math.PI) / 180) / 2 ** map.getZoom()) * 160));
       const ray = (b, color) => { if (!fin(b)) return; const q = FD.offset(from[1], from[0], b, len); f.push(LS([[from[0], from[1], a], [q[1], q[0], a]], { color })); };
-      if (cfg.show.lines) { ray(FD.value('target_bearing', s), '#22c55e'); ray(FD.value('nav_bearing', s), '#f97316'); if (x.groundspeed > 1) ray(FD.value('groundcourse', s), '#0f172a'); ray(x.heading, '#ef4444'); }
+      if (cfg.show.lines) { ray(FD.value('target_bearing', s), '#22c55e'); ray(FD.value('nav_bearing', s), '#f97316'); if (x.groundspeed > 1) ray(FD.value('groundcourse', s), '#f1f5f9'); ray(x.heading, '#ef4444'); }
       const r = FD.value('radius', s);
       if (cfg.show.turn && fin(r) && Math.abs(r) > 5 && Math.abs(r) < 5000) { // önümüzdeki yay: merkez yatış yönünde
         const cog = FD.value('groundcourse', s) ?? x.heading; const side = r > 0 ? 90 : -90; const c = FD.offset(x.lat, x.lon, cog + side, Math.abs(r)); const p = [];

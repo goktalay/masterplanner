@@ -9,7 +9,7 @@ Arayüz metinleri 8 dilde, kod yorumları ve belgeler Türkçe.
 - `npm install` (CesiumJS'i `src/vendor/cesium`'a kopyalar), `npm start`, `npm test` (`node --test`), `npm run dist` (Windows kurulum + taşınabilir)
 - Araç olmadan: `npm run sim -- --interactive` (TCP 5760'ı dinler, UDP 14550'ye gönderir)
 - Gerçek pencerelerle uçtan uca: `xvfb-run -a node scripts/e2e.js --pages <sayfa,sayfa> --shots <klasör> [--theme light] [--lang en] [--offline]`;
-  betikten: `const { launch } = require('./scripts/e2e')` → `x.planner` (Playwright sayfası), `x.open('sayfaId')`, `x.params()`, `x.sim`, `x.errors`, `x.close()`
+  betikten: `const { launch } = require('./scripts/e2e')` → `x.planner` (Playwright sayfası), `x.open('sayfaId')`, `x.params()`, `x.sim`, `x.errors`, `x.close()`. Paketli uygulamayı sınamak için `MPL_E2E_APP=<çalıştırılabilir dosya>`
 
 ## Yapı
 
@@ -21,6 +21,8 @@ Arayüz metinleri 8 dilde, kod yorumları ve belgeler Türkçe.
 | `src/mav/` | MAVLink (`mavlink.js` + `mavdefs.json`), araç modeli (`vehicle.js`), görev modeli ve dosya biçimleri (`mission.js`), parametre açıklamaları |
 | `src/services/<ad>.js` | Ana süreç hizmetleri; **kendiliğinden bulunur** |
 | `src/renderer/pages/<ad>.js/.css` | Planner sayfaları; **kendiliğinden bulunur** |
+| `src/fp/`, `src/lg/` | Uçuş planı ve kayıt inceleme hesapları (arayüzsüz, sınanabilir; `lg` ağır işi Worker'da yapar) |
+| `scripts/screenshots.js` | Tanıtım görüntüleri → `docs/screenshots` (`en/`, `manifest.json`); mastertool.download sayfası bunları kullanır |
 | `src/i18n/<paket>.js` | Dil paketleri; **kendiliğinden bulunur** |
 | `src/renderer/planner.js` | Sayfa kaydı ve `ctx` (baştaki açıklama sözleşmedir) |
 | `src/renderer/planner-kit.js` | `Kit`: parametre formu, kart, tablo, grafik, birimler |

@@ -23,7 +23,7 @@
   // --- Bölümler ve sayfa listesi ---
   function paintSections() {
     const sec = Planner.current ? Planner.current.section : 'flight';
-    $('#plSecs').innerHTML = Planner.SECTIONS.filter((s) => Planner.sectionPages(s).length).map((s) => `<button type="button" data-s="${s}" class="${s === sec ? 'on' : ''}">${icon(Planner.SEC_ICON[s])}<span>${esc(t(`sec.${s}`))}</span></button>`).join('');
+    $('#plSecs').innerHTML = Planner.SECTIONS.filter((s) => Planner.sectionPages(s).length).map((s) => `<button type="button" title="${esc(t(`sec.${s}`))}" data-s="${s}" class="${s === sec ? 'on' : ''}">${icon(Planner.SEC_ICON[s])}<span>${esc(t(`sec.${s}`))}</span></button>`).join('');
   }
   function paintNav() {
     const cur = Planner.current;

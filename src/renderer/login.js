@@ -7,6 +7,7 @@ const $ = (s) => document.querySelector(s);
 document.body.appendChild(mastertoolButton()).classList.add('login-mt'); // sağ üst köşe
 
 $('#subtitle').textContent = t('auth.subtitle');
+$('#oneAccount').textContent = t('auth.oneAccount');
 $('#lEmail').textContent = t('auth.email');
 $('#lPassword').textContent = t('auth.password');
 $('#lRemember').textContent = t('auth.remember');

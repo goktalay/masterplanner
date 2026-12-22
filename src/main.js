@@ -621,6 +621,8 @@ const themeName = () => (nativeTheme.shouldUseDarkColors ? 'dark' : 'light');
 ipcMain.handle('app:openMastertool', () => shell.openExternal(`https://mastertool.download/?lang=${encodeURIComponent(currentLang())}&theme=${themeName()}`));
 ipcMain.handle('account:openWeb', (_e, page) => {
   const pages = { forgot: '/sifremi-unuttum', register: '/kayit', account: '/hesabim' };
+  // Merkezi hesap: üyelik, oturumlar, cihazlar ve indirmeler tek yerde (Skyrex hesabı = Mastertool hesabı, aynı kullanıcı)
+  if (page === 'skyrex') return shell.openExternal(`https://hesap.skyrex.com.tr/hesabim?${new URLSearchParams({ lang: currentLang(), theme: themeName() })}`);
   if (!pages[page]) return;
   shell.openExternal(`${apiBase()}${pages[page]}?${new URLSearchParams({ lang: currentLang(), theme: themeName(), app: APP_CODE })}`);
 });

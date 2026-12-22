@@ -189,7 +189,7 @@ class GlobeMap {
   _addLine(key, positions, color, width, dashed) {
     const C = this.C;
     if (!positions || positions.length < 2) return;
-    this.prims[key].push({ kind: 'l', o: this.lines.add({ positions, width, material: dashed ? C.Material.fromType('PolylineDash', { color, dashLength: 14 }) : C.Material.fromType('Color', { color }) }) });
+    this.prims[key].push({ kind: 'l', o: this.lines.add({ positions, width, material: dashed ? C.Material.fromType('PolylineDash', { color, gapColor: color.withAlpha(0.3), dashLength: 14 }) : C.Material.fromType('Color', { color }) }) });
   }
   _addPoint(key, position, color, size, outline) {
     this.prims[key].push({ kind: 'p', o: this.points.add({ position, color, pixelSize: size, outlineColor: outline || this.C.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY }) });
@@ -260,12 +260,13 @@ class GlobeMap {
     return xy ? [xy.x, xy.y] : [-9999, -9999];
   }
   unproject(x, y) {
-    const C = this.C;
-    const ray = this.w.camera.getPickRay(new C.Cartesian2(x, y));
-    const p = ray && this.w.scene.globe.pick(ray, this.w.scene);
-    if (!p) return null;
-    const g = C.Cartographic.fromCartesian(p);
-    return { lng: C.Math.toDegrees(g.longitude), lat: C.Math.toDegrees(g.latitude) };
+    const C = this.C; const at = new C.Cartesian2(x, y); const globe = this.w.scene.globe;
+    const ray = this.w.camera.getPickRay(at);
+    let p = ray && globe.pick(ray, this.w.scene);
+    let g = p && C.Cartographic.fromCartesian(p);
+    // Karolar yüklenmeden globe.pick boş ya da yerin çok altında bir nokta veriyor: elipsoitten hesapla
+    if (!g || g.height < (globe.tilesLoaded ? -500 : -60)) { p = this.w.camera.pickEllipsoid(at); g = p && C.Cartographic.fromCartesian(p); }
+    return g ? { lng: C.Math.toDegrees(g.longitude), lat: C.Math.toDegrees(g.latitude) } : null;
   }
   getCenter() {
     const cv = this.w.canvas;

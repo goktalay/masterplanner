@@ -79,6 +79,7 @@ $('#btnAccount').onclick = (e) => {
     '-',
     { label: t('acct.syncNow'), icon: 'refresh', disabled: !acct.syncEnabled, action: () => window.api.syncNow() },
     { label: t('acct.myAccount'), icon: 'open', action: () => window.api.openWeb('account') },
+    { label: t('acct.skyrex'), icon: 'user', action: () => window.api.openWeb('skyrex') },
     { label: t('app.settings'), icon: 'gear', action: () => openSettings(data.settings || {}) },
     '-',
     acct.local ? { label: t('acct.signIn'), icon: 'user', action: () => window.api.signIn() } : { label: t('acct.logout'), icon: 'logout', danger: true, action: logout },
