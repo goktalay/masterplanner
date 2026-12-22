@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: mpl: https: http:; media-src 'self' blob: data: http: https:; connect-src 'self' mpl: https: data: blob:">
+  <title>Master Planner</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="mastertool.css">
+  <link rel="stylesheet" href="form.css">
+  <link rel="stylesheet" href="planner.css">
+  <!--pages-css-->
+</head>
+<body>
+  <div class="pl">
+    <header class="pl-top">
+      <div class="pl-id"><span class="pl-art" id="plArt"></span><div><div class="pl-name" id="plName"></div><div class="pl-url" id="plUrl"></div></div></div>
+      <nav class="pl-secs" id="plSecs"></nav>
+      <span class="pl-gap"></span>
+      <div class="pl-chips" id="plChips"></div>
+      <select class="input pl-mode hidden" id="plMode"></select>
+      <button class="btn pl-arm hidden" id="plArm"></button>
+      <button class="pl-status" id="plStatus"></button>
+      <button class="icon-btn" id="plMsgs"></button>
+      <button class="icon-btn" id="plTheme"></button>
+      <button class="icon-btn" id="plHome"></button>
+    </header>
+    <div class="pl-prog hidden" id="plProg"><i></i><span></span></div>
+    <div class="pl-replay hidden" id="plReplay"></div>
+    <div class="pl-body">
+      <aside class="pl-side" id="plSide"><div class="pl-find"><span class="search-ico"></span><input id="plFind" spellcheck="false"></div><nav id="plNav"></nav></aside>
+      <main class="pl-main" id="plMain"></main>
+    </div>
+  </div>
+
+  <!--i18n-->
+  <script src="../i18n.js"></script>
+  <script src="../schema.js"></script>
+  <script src="../mav/mission.js"></script>
+  <script src="ui.js"></script>
+  <script src="settings.js"></script>
+  <script src="vehicles.js"></script>
+  <script src="hud.js"></script>
+  <script src="terrain.js"></script>
+  <script src="map2d.js"></script>
+  <script src="globe.js"></script>
+  <script src="mapkit.js"></script>
+  <script src="planner-kit.js"></script>
+  <script src="planner.js"></script>
+  <!--pages-->
+  <script src="planner-start.js"></script>
+</body>
+</html>

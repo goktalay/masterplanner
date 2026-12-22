@@ -1,0 +1,56 @@
+{
+  "name": "master-planner",
+  "productName": "Master Planner",
+  "version": "1.0.0",
+  "description": "ArduPilot / PX4 araçları için yer istasyonu: uçuş verisi, görev planı, kurulum, ayar, kayıt inceleme ve simülasyon (Mastertool ailesi)",
+  "main": "src/main.js",
+  "author": "Master Planner",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "sim": "node scripts/sim-drone.js",
+    "icon": "node scripts/make-icon.js",
+    "screenshots": "node scripts/screenshots.js",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "vendor": "node scripts/vendor.js",
+    "postinstall": "node scripts/vendor.js"
+  },
+  "dependencies": {
+    "@napi-rs/keyring": "^2.1.1",
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "cesium": "^1.123.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.33.5"
+  },
+  "build": {
+    "appId": "com.masterplanner.app",
+    "productName": "Master Planner",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "build/icon.png", "package.json", "LICENSE"],
+    "asarUnpack": ["node_modules/@napi-rs/**", "node_modules/@serialport/**"],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Master-Planner-Setup-${version}.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Master Planner",
+      "include": "build/installer.nsh",
+      "menuCategory": "Master Tool"
+    },
+    "portable": { "artifactName": "Master-Planner-Portable-${version}.exe" },
+    "npmRebuild": false
+  }
+}

@@ -1,0 +1,52 @@
+/* Ana ekran: bağlantı kartları ve bağlantı formu */
+.grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.conn-card { height: auto; min-height: 158px; padding: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.conn-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--c); }
+[dir="rtl"] .conn-card::before { inset: 0 0 0 auto; }
+.conn-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cc-top { display: flex; gap: 14px; padding: 16px 14px 12px 18px; flex: 1; }
+.cc-art { width: 60px; height: 60px; flex: none; display: grid; place-items: center; border-radius: 14px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }
+.cc-art .veh { width: 40px; height: 40px; }
+.cc-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.cc-main .card-sub { font-family: var(--mono); font-size: 11.5px; }
+.cc-state { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--text-3); min-width: 0; }
+.cc-state i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.cc-state span { font-weight: 400; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-state="online"] .cc-state { color: var(--ok); }
+[data-state="online"] .cc-state i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); }
+[data-state="connecting"] .cc-state, [data-state="replay"] .cc-state { color: var(--warn); }
+[data-state="connecting"] .cc-state i { animation: blink 1s infinite; }
+[data-state="offline"] .cc-state { color: var(--err); }
+@keyframes blink { 50% { opacity: .25; } }
+.cc-live { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cc-live span { display: inline-flex; align-items: center; gap: 5px; }
+.cc-live svg.i { width: 13px; height: 13px; color: var(--text-3); }
+.cc-live .armed { color: var(--err); font-weight: 700; }
+.cc-foot { display: flex; align-items: center; gap: 6px; padding: 10px 14px 12px 18px; border-top: 1px solid var(--border); }
+.proto-tag { color: var(--c); border-color: color-mix(in srgb, var(--c) 35%, transparent); }
+.cc-edit { opacity: .55; }
+.conn-card:hover .cc-edit { opacity: 1; }
+.new-card.conn-new { min-height: 158px; height: auto; }
+.crumbs:empty { display: none; }
+
+.cf { display: grid; gap: 14px; }
+.cf-types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cf-types button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-2); color: var(--text-2); cursor: pointer; transition: border-color .15s, background .15s; }
+.cf-types button svg.i { width: 22px; height: 22px; color: var(--c); }
+.cf-types button:hover { border-color: var(--border-strong); }
+.cf-types button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--bg-2)); color: var(--text); }
+.src-pick { display: flex; gap: 8px; }
+.src-pick .input { flex: 1; min-width: 0; }
+.cf-ports { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-ports .chip { cursor: pointer; }
+.cf-ports small { margin-inline-start: 6px; color: var(--text-3); }
+.cf-colors { display: flex; gap: 8px; align-items: center; height: 36px; }
+.cf-colors button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer; display: grid; place-items: center; }
+.cf-colors button svg.i { width: 12px; height: 12px; color: var(--text); }
+.cf-colors button.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cf-adv summary { list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-2); font-size: 12.5px; }
+.cf-adv summary svg.i { width: 14px; height: 14px; transition: transform .15s; }
+.cf-adv[open] summary svg.i { transform: rotate(90deg); }
+.cf-adv-in { display: grid; gap: 12px; padding-top: 12px; }
+.row.c-1-1-1 { grid-template-columns: repeat(3, 1fr); }
+.hidden { display: none !important; }
