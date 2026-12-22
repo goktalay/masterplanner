@@ -15,7 +15,7 @@ const { tcpPort } = require('../test/helpers');
 
 const ROOT = path.join(__dirname, '..');
 
-async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOpts = {}, scale = 1, width = 1560, height = 960, login = true, connect = true } = {}) {
+async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOpts = {}, scale = 1, width = 1560, height = 960, login = true, connect = true, api = '' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mpl-e2e-'));
   const mock = createMock();
   await new Promise((r) => mock.server.listen(0, '127.0.0.1', r));
@@ -23,7 +23,7 @@ async function launch({ offline = false, theme = 'dark', lang = 'tr', sim: simOp
   const sim = offline ? null : createSim({ tcp: port, interactive: true, quiet: true, ...simOpts });
   if (sim) await sim.start();
   fs.writeFileSync(path.join(dir, 'store.json'), JSON.stringify({ settings: { appTheme: theme, language: lang, logDir: path.join(dir, 'logs') } }));
-  const env = { ...process.env, MPL_API: `http://127.0.0.1:${mock.server.address().port}`, MPL_USER_DATA: dir, XDG_CONFIG_HOME: dir };
+  const env = { ...process.env, MPL_API: api || `http://127.0.0.1:${mock.server.address().port}`, MPL_USER_DATA: dir, XDG_CONFIG_HOME: dir };
   const app = await _electron.launch({ executablePath: path.join(ROOT, 'node_modules/electron/dist/electron'), args: [ROOT, '--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', `--force-device-scale-factor=${scale}`], env, colorScheme: theme === 'light' ? 'light' : 'dark' });
   const errors = [];
   const watch = (w) => { w.on('pageerror', (e) => errors.push(`[sayfa] ${e.stack || e.message}`)); w.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load resource|GroupMarker/.test(m.text())) errors.push(`[konsol] ${m.text()}`); }); };

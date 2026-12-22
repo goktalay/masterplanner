@@ -9,6 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"test/*.test.js\"",
+    "e2e": "node test/e2e/app.js",
     "sim": "node scripts/sim-drone.js",
     "icon": "node scripts/make-icon.js",
     "screenshots": "node scripts/screenshots.js",
